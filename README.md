@@ -24,7 +24,7 @@ MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by H
 
 [Download MotionFlow.apk](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk) · [Build instructions and storage notes](android/README.md)
 
-Android 8.0+ test build. Use a current Android System WebView. Export your projects before uninstalling.
+Android 8.0+ test build 1.1.0. Use a current Android System WebView. This preview installs alongside 1.0. Follow the [project transfer steps](android/README.md#moving-projects-from-10) to move your work before uninstalling the older build.
 
 ## Project Status
 

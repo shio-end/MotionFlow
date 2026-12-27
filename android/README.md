@@ -2,9 +2,17 @@
 
 [Download the test APK](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk)
 
-Version 1.0.0-test runs on Android 8.0 or later with an up-to-date Android System WebView. The app packages the editor, icons, preview images and QR decoder locally. External libraries, links, AI models and some codecs depend on network or device support. The app uses the Android document picker for imports and exports. Keep the app open until the save completes.
+Version 1.1.0-test runs on Android 8.0 or later with an up-to-date Android System WebView. The app packages the editor, icons, preview images and QR decoder locally. External libraries, links, AI models and some codecs depend on network or device support. The app uses the Android document picker for imports and exports. Keep the app open until the save completes.
 
 Projects are stored in this app's WebView. They are separate from your browser projects. Export a project bundle before uninstalling or changing builds. Uninstalling deletes app-local data.
+
+## Moving projects from 1.0
+
+The preview uses a separate application ID (`io.github.shioend.motionflow.preview`) and test signing certificate. It appears as **MotionFlow 1.1** next to the original app. Keep the original installed while transferring projects.
+
+1. Open each project in MotionFlow 1.0, select **Export** and choose **Project Bundle**.
+2. Save the `.omproj` file with the Android document picker.
+3. Open **MotionFlow 1.1**, tap **Import** on Home and select that file. Check your layers and media before removing the original app.
 
 ## Build from source
 

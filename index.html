@@ -4874,7 +4874,7 @@ html.omsIOSStandalone #editor.editor:not(.hidden) {
 /* ==========================================================================
    DESKTOP DEFAULT RULES (PRESERVE DESKTOP PARITY)
    ========================================================================== */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (not (pointer:coarse)) {
   .mobileBottomNav {
     display: none !important;
   }
@@ -5019,7 +5019,7 @@ html.omsIOSStandalone #editor.editor:not(.hidden) {
 /* ==========================================================================
    MOBILE HOME SCREEN (ALIGHT MOTION APP PARITY)
    ========================================================================== */
-@media (max-width: 899px) {
+@media (max-width: 899px), (pointer:coarse) {
   html, body {
     height: 100% !important;
     height: 100dvh !important;
@@ -8700,7 +8700,11 @@ body #desktopCanvasSplitToolbarBtn,
         </div>
         <div class="previewTools">
           <div class="grow editorSplitSlot"><button id="editorSplitHandle" class="editorSplitHandle" type="button" aria-label="Geser batas preview dan timeline" title="Tahan lalu geser vertikal untuk mengatur tinggi timeline"><span class="editorSplitGrip" aria-hidden="true"></span></button></div><div class="tc" id="previewTime">00:00:00</div>
-          <div class="zoomCtl"><span>−</span><input id="zoom" type="range" min="10" max="300" value="70"><span>＋</span></div>
+          <div class="zoomCtl">
+            <button type="button" id="zoomOut" aria-label="Zoom out">−</button>
+            <input id="zoom" aria-label="Canvas zoom" type="range" min="1" max="300" value="70">
+            <button type="button" id="zoomIn" aria-label="Zoom in">＋</button>
+          </div>
         </div>
       </section>
       
@@ -8844,7 +8848,7 @@ body #desktopCanvasSplitToolbarBtn,
       <button class="aspect" data-r="custom"><div class="ratioIcon">✎</div>Kustom</button>
     </div>
     <div class="settingsList">
-      <div class="settingRow" id="newCustomRow" style="display:none"><label data-i18n="ui.customSize">Ukuran Kustom (px)</label><div style="display:flex;gap:6px;align-items:center;min-width:0"><input id="newCustomW" type="number" inputmode="numeric" min="16" max="8192" step="2" value="1080" aria-label="Lebar" style="width:100%;min-width:0"><span style="color:#888">×</span><input id="newCustomH" type="number" inputmode="numeric" min="16" max="8192" step="2" value="1920" aria-label="Tinggi" style="width:100%;min-width:0"></div></div>
+      <div class="settingRow" id="newCustomRow" style="display:none"><label data-i18n="ui.customSize">Ukuran Kustom (px)</label><div style="display:flex;gap:6px;align-items:center;min-width:0"><input id="newCustomW" required type="number" inputmode="numeric" min="16" max="8192" step="2" value="1080" aria-label="Lebar" style="width:100%;min-width:0"><span style="color:#888">×</span><input id="newCustomH" required type="number" inputmode="numeric" min="16" max="8192" step="2" value="1920" aria-label="Tinggi" style="width:100%;min-width:0"></div></div>
       <div class="settingRow"><label data-i18n="ui.resolution">Resolusi</label><select id="newRes"><option value="720">720p (HD)</option><option value="1080" selected>1080p (FHD)</option><option value="1440">1440p (2K)</option></select></div>
       <div class="settingRow"><label data-i18n="ui.frameRate">Frame Rate</label><select id="newFps"><option>15</option><option>18</option><option>20</option><option>24</option><option>25</option><option selected>30</option><option>48</option><option>50</option><option>60</option><option>90</option><option>120</option></select></div>
       <div class="settingRow"><label data-i18n="ui.duration">Durasi</label><select id="newDur"><option value="10" data-i18n="ui.seconds10">10 detik</option><option value="15" data-i18n="ui.seconds15">15 detik</option><option value="30" data-i18n="ui.seconds30">30 detik</option><option value="60" data-i18n="ui.seconds60">60 detik</option></select></div>
@@ -9214,7 +9218,7 @@ const cameraDepthOfFieldBlurPx=(cam,depth,frameHeight=1080)=>{
   const resolutionFactor=clamp(frameHeight/1080,.55,2.5);
   return clamp(rel*22*apertureFactor*focalFactor*resolutionFactor,0,34*resolutionFactor);
 };
-const safe=s=>String(s||'MotionFlow').replace(/[^a-z0-9_\-]+/gi,'_');
+const safe=s=>String(s||'MotionFlow').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu,'_');
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 /* =========================================================
@@ -24433,11 +24437,14 @@ class UIController{
   authorizeEditorOpen(){this._editorNavigationAuthorized=true}
   showEditor(){if(this._bootHomepageLock&&!this._editorNavigationAuthorized){console.warn('Blocked automatic editor navigation during homepage-first mode');return false}this._editorNavigationAuthorized=false;$('#home').classList.add('hidden');$('#editor').classList.remove('hidden');if(window.innerWidth>=900){const m=$('.editorMain');if(m)m.style.setProperty('grid-template-rows','1fr','important');}this.rebuildAll();setTimeout(()=>{this.fit();try{window.DesktopCanvasSplitController?.applyRatio?.(window.DesktopCanvasSplitController.ratio)}catch(e){}},30);return true}
   showHome(){
+    window.omsMobileCompat?.endFreehand();
     media.pause();
     model.playing=false;
     $('#home').classList.remove('hidden');
     $('#editor').classList.add('hidden');
     this.closeDrawer({immediate:true});
+    if(!$('#viewmodeMenu').classList.contains('hidden'))$('#viewmodeMenuClose')?.click();
+    this.closeLayerActions();
     this.exitProjectSelection?.({silent:true});
     this.loadProjectList();
 
@@ -24521,7 +24528,8 @@ class UIController{
     const toolsH=sideControls?0:(tools?.offsetHeight||40);
 
     // Sisakan timeline yang tetap nyaman untuk ruler + beberapa layer.
-    const minTimeline=clamp(mainH*.29,220,310);
+    const minTimeline=matchMedia('(pointer:coarse) and (min-width:600px)').matches
+      ?clamp(mainH*.38,270,530):clamp(mainH*.29,220,310);
     const maxPreview=Math.max(230,mainH-minTimeline);
 
     /* V4.06 — use the REAL viewport content width for portrait side-controls.
@@ -24561,7 +24569,7 @@ class UIController{
   }
 
   setZoom(v){
-    model.zoom=clamp(v,.08,3);
+    model.zoom=clamp(v,.005,3);
     const wrap=$('#canvasWrap');
     wrap.style.width=(model.project.width*model.zoom)+'px';
     wrap.style.height=(model.project.height*model.zoom)+'px';
@@ -24857,12 +24865,13 @@ class UIController{
     const svgObjectTab=`<svg viewBox="0 0 30 30" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2.325,18.326L8.952,6.848L15.579,18.326H2.325Z"/><circle cx="15.346" cy="18.337" r="5.744"/><path d="M21.325,4.852C21.433,4.789 21.567,4.789 21.675,4.852L27.17,8.024C27.278,8.087 27.345,8.202 27.345,8.327V14.673C27.345,14.798 27.278,14.913 27.17,14.976L21.675,18.148C21.567,18.211 21.433,18.211 21.325,18.148L15.83,14.976C15.722,14.913 15.655,14.798 15.655,14.673V8.327C15.655,8.202 15.722,8.087 15.83,8.024L21.325,4.852Z"/></svg>`;
     const svgTemplatesTab=`<svg viewBox="0 0 30 30" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9,5.75L21,5.75A3.25,3.25 0,0 1,24.25 9L24.25,21A3.25,3.25 0,0 1,21 24.25L9,24.25A3.25,3.25 0,0 1,5.75 21L5.75,9A3.25,3.25 0,0 1,9 5.75z"/><path d="M6,12.25L24,12.25"/><path d="M11.75,12L11.75,24"/></svg>`;
 
+    const th=window.omsI18n.language==='th';
     const tabs=[
-      ['shapes', svgShapeTab, 'Bentuk'],
-      ['media', svgMediaTab, 'Media'],
-      ['audio', svgAudioTab, 'Audio'],
-      ['objects', svgObjectTab, 'Elemen'],
-      ['templates', svgTemplatesTab, 'Template']
+      ['shapes', svgShapeTab, th?'รูปทรง':'Bentuk'],
+      ['media', svgMediaTab, th?'สื่อ':'Media'],
+      ['audio', svgAudioTab, th?'เสียง':'Audio'],
+      ['objects', svgObjectTab, th?'วัตถุ':'Elemen'],
+      ['templates', svgTemplatesTab, th?'เทมเพลต':'Template']
     ];
 
     const svgFreehand=`<svg viewBox="0 0 30 30" width="22" height="22" fill="currentColor"><path d="M25.357,7.752C24.831,7.182 23.954,7.182 23.428,7.752L15.415,16.433C14.912,16.978 14.549,17.646 14.352,18.375L13.559,21.325H4.741C4.2,21.325 3.675,20.832 3.675,20.133C3.675,19.434 4.2,18.942 4.741,18.942H8.342C8.375,18.942 8.407,18.939 8.439,18.934C8.472,18.939 8.505,18.942 8.538,18.942H11.231C12.642,18.942 13.829,17.818 13.829,16.4C13.829,14.982 12.642,13.858 11.231,13.858H9.37L9.356,13.858H8.381C7.887,13.858 7.367,13.386 7.367,12.667C7.367,11.948 7.887,11.475 8.381,11.475H14.077C14.45,11.475 14.752,11.173 14.752,10.8C14.752,10.427 14.45,10.125 14.077,10.125H8.381C7.018,10.125 6.017,11.332 6.017,12.667C6.017,14.001 7.018,15.208 8.381,15.208H9.185L9.195,15.208H11.231C11.935,15.208 12.479,15.765 12.479,16.4C12.479,17.035 11.935,17.592 11.231,17.592H8.538C8.505,17.592 8.473,17.594 8.441,17.599C8.408,17.594 8.375,17.592 8.342,17.592H4.741C3.479,17.592 2.325,18.706 2.325,20.133C2.325,21.56 3.479,22.675 4.741,22.675H14.538C14.86,22.675 15.139,22.457 15.218,22.146L15.823,19.789C15.932,19.387 16.134,19.019 16.411,18.718L24.424,10.038C24.686,9.754 25.097,9.754 25.357,10.038C25.617,10.32 25.617,10.767 25.357,11.049L18.423,18.567C18.16,18.852 18.16,19.309 18.423,19.594C18.685,19.878 19.106,19.878 19.368,19.594L26.302,12.076C27.23,11.069 27.23,9.458 26.302,8.451L25.357,7.752Z" fill-rule="evenodd"/></svg>`;
@@ -25021,9 +25030,9 @@ class UIController{
       </div>
       <div class="amTabDivider"></div>
       <div class="amQuickAddBar quickAddBar" id="quickAddBar">
-        <button class="amQuickBtn" id="btnQuickFreehand" title="Gambar Bebas">${svgFreehand}<span>Bebas</span></button>
-        <button class="amQuickBtn" id="btnQuickVector" title="Gambar Vektor">${svgVector}<span>Vektor</span></button>
-        <button class="amQuickBtn" id="btnQuickText" title="Teks">${svgText}<span>Teks</span></button>
+        <button class="amQuickBtn" id="btnQuickFreehand" title="Gambar Bebas">${svgFreehand}<span>${th?'วาด':'Bebas'}</span></button>
+        <button class="amQuickBtn" id="btnQuickVector" title="Gambar Vektor">${svgVector}<span>${th?'เวกเตอร์':'Vektor'}</span></button>
+        <button class="amQuickBtn" id="btnQuickText" title="Teks">${svgText}<span>${th?'ข้อความ':'Teks'}</span></button>
         <button class="amCloseBtn addHubClose" id="buttonCloseAdd" title="Tutup">${svgClose}</button>
       </div>
       <div class="amContentHolder tabContentHolder addHubBody" id="tabContentHolder">
@@ -25157,6 +25166,10 @@ class UIController{
         let scrollStart = 0;
 
         pager.addEventListener('mousedown', (e) => {
+          if(isDown||e.button!==0)return;
+          window.addEventListener('mousemove',onMouseMove);
+          window.addEventListener('mouseup',onMouseUp);
+          window.addEventListener('blur',onMouseUp);
           isDown = true;
           hasMovedShapePager = false;
           startX = e.pageX;
@@ -25177,6 +25190,9 @@ class UIController{
         const onMouseUp = () => {
           if (!isDown) return;
           isDown = false;
+          window.removeEventListener('mousemove',onMouseMove);
+          window.removeEventListener('mouseup',onMouseUp);
+          window.removeEventListener('blur',onMouseUp);
           pager.style.scrollBehavior = 'smooth';
           pager.style.scrollSnapType = 'x mandatory';
           const w = pager.clientWidth || 1;
@@ -25185,8 +25201,7 @@ class UIController{
           setTimeout(() => { hasMovedShapePager = false; }, 80);
         };
 
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
+
       }
     }
 
@@ -25742,7 +25757,17 @@ class UIController{
   finishVectorPenTool(forceClosed=false){
     const state=this.vectorPenState;if(!state)return;if(forceClosed&&state.nodes.length>=3&&!state.closed){history.push();state.closed=true}this.vectorPenSyncLiveLayer({allowCreate:true});this.exitVectorPenTool()
   }
-  applyTemplate(name){history.push();if(name==='title'){const l=model.addLayer('text',{text:'MotionFlow',fontSize:model.project.height*.08}),t0=l.start,t1=Math.min(t0+.7,t0+l.duration),tf=Math.min(t0+.45,t0+l.duration);model.anim.setKey(l,'scaleX',t0,.45,'ease-out');model.anim.setKey(l,'scaleX',t1,1,'overshoot');model.anim.setKey(l,'scaleY',t0,.45,'ease-out');model.anim.setKey(l,'scaleY',t1,1,'overshoot');model.anim.setKey(l,'opacity',t0,0,'ease-out');model.anim.setKey(l,'opacity',tf,1,'ease-out')}
+  applyTemplate(name){
+    if(!model.project||!['title','fade-scale','parallax','camera'].includes(name))return;
+    history.push();
+    if(name==='fade-scale'){
+      const layer=model.addLayer('shape',{name:'Fade & Scale',shape:'roundrect',color:'#56bdff'});
+      for(const prop of ['scaleX','scaleY','opacity']){
+        model.anim.setKey(layer,prop,layer.start,prop==='opacity'?0:.35,'ease-out');
+        model.anim.setKey(layer,prop,layer.start+.6,1,'ease-out');
+      }
+    }
+    if(name==='title'){const l=model.addLayer('text',{text:'MotionFlow',fontSize:model.project.height*.08}),t0=l.start,t1=Math.min(t0+.7,t0+l.duration),tf=Math.min(t0+.45,t0+l.duration);model.anim.setKey(l,'scaleX',t0,.45,'ease-out');model.anim.setKey(l,'scaleX',t1,1,'overshoot');model.anim.setKey(l,'scaleY',t0,.45,'ease-out');model.anim.setKey(l,'scaleY',t1,1,'overshoot');model.anim.setKey(l,'opacity',t0,0,'ease-out');model.anim.setKey(l,'opacity',tf,1,'ease-out')}
     if(name==='parallax'){model.mode3d=true;[-420,0,420].forEach((z,i)=>{model.addLayer('shape',{shape:'rect',name:'Parallax '+(i+1),space3d:true,z,x:model.project.width*(.3+i*.2),y:model.project.height*(.38+i*.13),w:model.project.width*.34,h:model.project.height*.14,color:['#6ca8ff','#27d3b5','#ff907c'][i]})})}
     if(name==='camera'){model.mode3d=true;const c=model.addLayer('camera'),t0=c.start,t1=t0+c.duration,z=c.z;model.anim.setKey(c,'z',t0,z,'ease-in-out');model.anim.setKey(c,'z',t1,z*.55,'ease-in-out');model.anim.setKey(c,'roll',t0,0,'ease-in-out');model.anim.setKey(c,'roll',t1,3,'ease-in-out')}
     this.rebuildAll();this.openInspectorRoot()}
@@ -30771,7 +30796,7 @@ class UIController{
     const active=this.projectSelectionActive(),set=this.projectSelectionSet(),count=set.size,home=$('#home'),bar=$('#projectSelectionBar'),fab=$('#newProjectFab');
     home?.classList.toggle('projectSelectionMode',active);
     bar?.classList.toggle('active',active&&count>0);
-    $$('#projectList .projectCard').forEach(card=>{
+    $$('#projectList .projectCard,#mRecentProjectsGrid .projectCard').forEach(card=>{
       const selected=set.has(card.dataset.projectId);
       card.classList.toggle('projectSelected',selected);
       card.setAttribute('aria-pressed',active?String(selected):'false')
@@ -30787,10 +30812,14 @@ class UIController{
     let timer=0,startX=0,startY=0;
     const clear=()=>{if(timer){clearTimeout(timer);timer=0}};
     card.addEventListener('pointerdown',e=>{
-      if(this.projectSelectionActive())return;
-      if(e.pointerType==='mouse'&&e.button!==0)return;
-      card._omsLongPressFired=false;startX=e.clientX;startY=e.clientY;clear();
-      timer=setTimeout(()=>{timer=0;card._omsLongPressFired=true;this.enterProjectSelection(project.id)},500)
+      card._omsLongPressFired=false;
+      if(this.projectSelectionActive()||!e.isPrimary||e.button!==0)return;
+      startX=e.clientX;startY=e.clientY;clear();
+      timer=setTimeout(()=>{
+        timer=0;
+        if(!card.isConnected||!card.offsetWidth||document.hidden)return;
+        card._omsLongPressFired=true;this.enterProjectSelection(project.id)
+      },500)
     },{passive:true});
     card.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-startX,e.clientY-startY)>11)clear()},{passive:true});
     card.addEventListener('pointerup',clear,{passive:true});
@@ -31126,8 +31155,18 @@ class OMSAppBackRouter{
   }
   handleInternalBack(){
     const ui=this.ui;
-    const settings=document.getElementById('projectEnvironmentDialog');
-    if(settings?.open){settings.close();return true}
+    if(this.visible(document.getElementById('viewmodeMenu'))){
+      document.getElementById('viewmodeMenuClose')?.click();return true;
+    }
+    const rename=document.getElementById('editorTitleInlineInput');
+    if(rename){rename.blur();return true}
+    // Use the dialog's normal cancel path, including pending file choices.
+    const dialog=Array.from(document.querySelectorAll('dialog[open]')).pop();
+    if(dialog){
+      if(typeof dialog.requestClose==='function')dialog.requestClose();
+      else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true}))&&dialog.open)dialog.close();
+      return true;
+    }
 
     // Export-preview pseudo fullscreen (mobile) is app state and must close
     // before browser history participates.
@@ -31184,6 +31223,11 @@ class OMSAppBackRouter{
     // Layer action popup overlays the workspace independently of the drawer.
     const layerActions=document.getElementById('layerActionsShade');
     if(this.visible(layerActions)){ui?.closeLayerActions?.();return true}
+
+    if(window.omsMobileCompat?.freehandActive()){
+      window.omsMobileCompat.endFreehand();
+      return true;
+    }
 
     // Edit Points / Pen Tool is its own editor surface and must leave before the
     // underlying Inspector/timeline can participate in Back navigation.
@@ -43281,7 +43325,55 @@ document.addEventListener('oms:languagechange',applyHomeLanguage);
 function openLanguageModal(){const modal=$('#languageModal');if(!modal)return;renderLanguageList();modal.classList.remove('hidden')}
 function closeLanguageModal(){const modal=$('#languageModal');if(modal)modal.classList.add('hidden')}
 
-function createProject(){const name=$('#newName').value||appTr('projectNewName'),res=+$('#newRes').value,fps=Math.min(120,Math.max(1,+$('#newFps').value||30)),dur=+$('#newDur').value,bg=$('#newBg').value,bgHex=String(bg||'#ffffff').replace('#',''),rgb=parseInt(bgHex,16),lum=(((rgb>>16)&255)*.2126+((rgb>>8)&255)*.7152+(rgb&255)*.0722),titleColor=lum>145?'#111827':'#ffffff';model.reset();const customSize=ui.newRatio==='custom'?{width:+$('#newCustomW')?.value,height:+$('#newCustomH')?.value}:null;model.project=model.defaultProject(name,ui.newRatio,res,fps,dur,bg,customSize);model.resetEditorCamera();model.mode3d=false;model.cameraView=true;renderer.resize();history.clear();$('#newModal').classList.add('hidden');const homeFab=$('#newProjectFab');if(homeFab){homeFab.style.display='none';homeFab.style.pointerEvents='none'}ui.authorizeEditorOpen();ui.showEditor();history.push();model.addLayer('camera',{name:'Main Camera'});const title=model.addLayer('text',{text:'MotionFlow',name:'Title',fontSize:model.project.height*.075,y:model.project.height*.44,color:titleColor});model.anim.setKey(title,'opacity',0,0,'ease-out');model.anim.setKey(title,'opacity',.45,1,'ease-out');model.anim.setKey(title,'scaleX',0,.72,'overshoot');model.anim.setKey(title,'scaleX',.7,1,'overshoot');model.anim.setKey(title,'scaleY',0,.72,'overshoot');model.anim.setKey(title,'scaleY',.7,1,'overshoot');history.clear();ui.rebuildAll();timeline.activateInitialSecondsFit(2);try{sessionStorage.removeItem('oms4_resume_project')}catch(e){}persistentStore.requestDurableStorage();autosave.check(true)}
+function createProject(template='',templateTitle=''){
+  if(!$('#editor').classList.contains('hidden'))return;
+  const element=!template && $('#newModal').dataset.kind==='element';
+  const ratio=template?'9:16':ui.newRatio;
+  const custom=ratio==='custom'?[$('#newCustomW'),$('#newCustomH')]:null;
+  if(custom){
+    for(const field of custom){
+      if(!field.value || !field.checkValidity()){field.focus();field.reportValidity();return}
+    }
+  }
+  const name=template?templateTitle:($('#newName').value.trim()||appTr('projectNewName'));
+  const bg=template?'#101827':$('#newBg').value;
+  const rgb=parseInt(bg.slice(1),16);
+  const lum=((rgb>>16)&255)*.2126+((rgb>>8)&255)*.7152+(rgb&255)*.0722;
+  const fps=template?30:Math.min(120,Math.max(1,+$('#newFps').value||30));
+  const duration=template?10:+$('#newDur').value;
+  const size=custom?{width:+custom[0].value,height:+custom[1].value}:null;
+  const project=model.defaultProject(name,ratio,template?1080:+$('#newRes').value,fps,duration,bg,size);
+  model.reset();
+  model.project=project;
+  model.resetEditorCamera();
+  renderer.resize();
+  history.clear();
+  finishNewProjectModal();
+  ui.authorizeEditorOpen();
+  ui.showEditor();
+  if(template){
+    // Home templates never change the project that was open before returning Home.
+    if(template==='camera') model.addLayer('shape',{shape:'star',space3d:true,color:'#56bdff',name:'Star'});
+    ui.applyTemplate(template);
+  }else if(!element){
+    model.addLayer('camera',{name:'Main Camera'});
+    const title=model.addLayer('text',{text:'MotionFlow',name:'Title',fontSize:project.height*.075,y:project.height*.44,color:lum>145?'#111827':'#ffffff'});
+    model.anim.setKey(title,'opacity',0,0,'ease-out');
+    model.anim.setKey(title,'opacity',.45,1,'ease-out');
+    for(const prop of ['scaleX','scaleY']){
+      model.anim.setKey(title,prop,0,.72,'overshoot');
+      model.anim.setKey(title,prop,.7,1,'overshoot');
+    }
+  }
+  history.clear();
+  ui.rebuildAll();
+  timeline.activateInitialSecondsFit(2);
+  if(element)ui.openTool('shapes');
+  try{sessionStorage.removeItem('oms4_resume_project')}catch(e){}
+  persistentStore.requestDurableStorage();
+  autosave.check(true);
+}
+ui.createFromHomeTemplate=(name,title)=>createProject(name,title);
 
 function canvasPointFromClient(clientX,clientY,rect){
   return {
@@ -43380,45 +43472,45 @@ renderer.canvas.addEventListener('pointerup',finishCanvasDrag);
 renderer.canvas.addEventListener('pointercancel',finishCanvasDrag);
 
 const homeFab=$('#newProjectFab');
-let homeFabOpenedAt=0;
-
-let isNewModalClosing=false;
-const openNewProjectModal=e=>{
-  e?.preventDefault?.();
-  e?.stopPropagation?.();
-
-  // pointerdown + click can both fire from one tap; debounce them.
-  const now=performance.now();
-  if(now-homeFabOpenedAt<220)return;
-  homeFabOpenedAt=now;
-
-  const modal=$('#newModal');
-  if(modal){
-    isNewModalClosing=false;
-    modal.classList.remove('isClosing');
-    modal.classList.remove('hidden');
-    homeFab.style.display='none';
-    homeFab.style.pointerEvents='none';
-  }
+let newModalTimer;
+const modal=$('#newModal');
+const projectTabs=$$('#newModal .seg button');
+let projectRatio=ui.newRatio;
+const setProjectKind=kind=>{
+  const element=kind==='element';
+  if(modal.dataset.kind===kind)return;
+  if(element)projectRatio=ui.newRatio;
+  modal.dataset.kind=kind;
+  projectTabs.forEach((b,i)=>{
+    const active=element===(i===1);
+    b.classList.toggle('active',active);
+    b.setAttribute('aria-pressed',String(active));
+  });
+  const ratio=element?'1:1':projectRatio;
+  $('#aspectGrid [data-r="'+ratio+'"]')?.click();
+  const create=$('#createProject');
+  create.dataset.i18n=element?'ui.createElement':'ui.createProject';
+  create.textContent=appTr(element?'createElement':'createProject');
 };
-
-homeFab.style.pointerEvents='auto';
+projectTabs.forEach((btn,i)=>btn.onclick=()=>setProjectKind(i?'element':'project'));
+function openNewProjectModal(){
+  clearTimeout(newModalTimer);
+  setProjectKind('project');
+  modal.classList.remove('isClosing','hidden');
+  homeFab.style.display='none';
+}
+function finishNewProjectModal(){
+  clearTimeout(newModalTimer);
+  modal.classList.add('hidden');
+  modal.classList.remove('isClosing');
+  homeFab.style.display='';
+  homeFab.style.pointerEvents='auto';
+}
 homeFab.onclick=openNewProjectModal;
-homeFab.onpointerdown=openNewProjectModal;
-homeFab.ontouchend=openNewProjectModal;
-
 const closeNewProjectModal=()=>{
-  const modal=$('#newModal');
-  if(!modal||modal.classList.contains('hidden')||isNewModalClosing)return;
-  isNewModalClosing=true;
+  if(modal.classList.contains('hidden')||modal.classList.contains('isClosing'))return;
   modal.classList.add('isClosing');
-  setTimeout(()=>{
-    modal.classList.add('hidden');
-    modal.classList.remove('isClosing');
-    isNewModalClosing=false;
-    homeFab.style.display='';
-    homeFab.style.pointerEvents='auto';
-  },190);
+  newModalTimer=setTimeout(finishNewProjectModal,190);
 };
 
 /* =========================================================
@@ -43475,7 +43567,7 @@ $('#collapseEditorTop').onclick=()=>editorTopVisibility.hide();
 $('#restoreEditorTop').onclick=()=>editorTopVisibility.show();
 
 $('#closeNew').onclick=closeNewProjectModal;
-$('#newModal')?.addEventListener('pointerdown',e=>{if(e.target===$('#newModal'))closeNewProjectModal()});
+$('#newModal')?.addEventListener('click',e=>{if(e.target===$('#newModal'))closeNewProjectModal()});
 
 $$('#aspectGrid .aspect').forEach(b=>b.onclick=()=>{
   $$('#aspectGrid .aspect').forEach(x=>x.classList.remove('active'));
@@ -43486,8 +43578,12 @@ $$('#aspectGrid .aspect').forEach(b=>b.onclick=()=>{
   const resRow=$('#newRes')?.closest('.settingRow');if(resRow)resRow.style.display=isCustom?'none':'';
 });
 
-$('#createProject').onclick=createProject;
+$('#createProject').onclick=()=>{
+  if(!modal.classList.contains('hidden')&&!modal.classList.contains('isClosing'))createProject();
+};
 $('#backHome').onclick=async()=>{await autosave.flush();try{sessionStorage.removeItem('oms4_resume_project')}catch(e){}editorTopVisibility.show({reflow:false});ui.showHome()};$('#saveProject').onclick=()=>ui.saveLocal(true);$('#undoBtn').onclick=()=>ui.undoAction();$('#redoBtn').onclick=()=>ui.redoAction();$('#fitBtn').onclick=()=>ui.fit();$('#zoom').oninput=e=>ui.setZoom(+e.target.value/100);
+$('#zoomIn').onclick=()=>ui.setZoom(model.zoom*1.2);
+$('#zoomOut').onclick=()=>ui.setZoom(model.zoom/1.2);
 $('#toggle3d').onclick=()=>{model.mode3d=!model.mode3d;if(model.mode3d&&!model.hasActive3DLayer())toast('Aktifkan Ruang 3D pada layer atau tampilkan layer kamera');ui.syncProject();renderer.render()};
 $('#cameraView').onclick=()=>{if(model.cameraView){viewportNav.enterFromMainCamera();renderer.render()}else viewportNav.setCameraView(true)};
 $('#snapToggle').onclick=()=>{model.snap=!model.snap;ui.syncProject()};
@@ -44473,6 +44569,7 @@ const APP_UI_MESSAGES={
     "deleteProject": "Hapus proyek",
     "newProjectTab": "PROYEK",
     "newElementTab": "ELEMEN",
+    "createElement": "Buat elemen",
     "customAspect": "Kustom",
     "customSize": "Ukuran kustom (px)",
     "resolution": "Resolusi",
@@ -44762,6 +44859,7 @@ const APP_UI_MESSAGES={
     "deleteProject": "Delete project",
     "newProjectTab": "PROJECT",
     "newElementTab": "ELEMENT",
+    "createElement": "Create element",
     "customAspect": "Custom",
     "customSize": "Custom size (px)",
     "resolution": "Resolution",
@@ -45501,6 +45599,34 @@ const APP_UI_MESSAGES={
     "tutorialNav": "บทเรียน",
     "projectsNav": "โปรเจกต์",
     "templatesNav": "เทมเพลต",
+    "newProjectTab": "โปรเจกต์",
+    "newElementTab": "องค์ประกอบ",
+    "createElement": "สร้างองค์ประกอบ",
+    "startProject": "เริ่มโปรเจกต์ใหม่",
+    "heroTitle": "สร้างภาพเคลื่อนไหว",
+    "heroSubtitle": "ตัดต่อวิดีโอ เพิ่มเอฟเฟกต์ และจัดการเลเยอร์ใน MotionFlow",
+    "emptyCanvas": "ตั้งค่าขนาดและเวลา",
+    "quickTutorial": "วิธีใช้งาน",
+    "projectSelectedCount": "เลือกแล้ว {count} โปรเจกต์",
+    "projectExportAction": "ส่งออกโปรเจกต์",
+    "duplicateProject": "ทำสำเนาโปรเจกต์",
+    "deleteProject": "ลบโปรเจกต์",
+    "newProjectTitle": "โปรเจกต์ใหม่",
+    "learnFeatures": "รู้จักเครื่องมือต่าง ๆ",
+    "readyTemplates": "เทมเพลตสำเร็จรูป",
+    "startQuickly": "เลือกแบบเพื่อเริ่มต้น",
+    "openFiles": "เปิดไฟล์",
+    "recentProjects": "โปรเจกต์ล่าสุด",
+    "viewAll": "ดูทั้งหมด →",
+    "useTemplate": "ใช้เทมเพลต",
+    "tutorialHeading": "คู่มือการใช้งาน",
+    "designTemplates": "เทมเพลตภาพเคลื่อนไหว",
+    "animatedText": "ข้อความเคลื่อนไหว",
+    "parallax3D": "พารัลแลกซ์ 3 มิติ",
+    "cinematicCamera": "กล้องเคลื่อนที่",
+    "fadeScale": "เฟดและขยาย",
+    "customAspect": "กำหนดเอง",
+    "customSize": "ขนาด (พิกเซล)",
     "createProject": "สร้างโปรเจกต์",
     "importProject": "นำเข้าโปรเจกต์",
     "linkQr": "นำเข้าลิงก์หรือคิวอาร์โค้ด",
@@ -65529,13 +65655,29 @@ const OMSMobileCompat=(()=>{
   const root=document.documentElement,drawer=$('#drawer'),area=$('.timelineArea');let layoutRAF=0,freehand=null,recovery=0,stackedToolbar=44;
   const panelStorageKey='oms.panelSizes.v1',panelSizes=(()=>{try{const value=JSON.parse(localStorage.getItem(panelStorageKey)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch(_){return{};}})();let panelDrag=null;
   const panelKind=()=>`${drawer.classList.contains('addDrawer')?'add':'inspector'}:${innerWidth<900&&!root.classList.contains('omsMobileLandscapeDesktop')?'portrait':'wide'}`;
-  const panelBounds=()=>{const css=getComputedStyle(area),contentHeight=area.clientHeight-(parseFloat(css.paddingTop)||0)-(parseFloat(css.paddingBottom)||0),transport=Math.max(38,area.querySelector(':scope > .transport')?.getBoundingClientRect().height||38),stacked=usesStackedTimelineKeys(),toolbar=stacked?stackedToolbar:transport+24,max=Math.max(stacked?48:64,Math.floor(contentHeight-toolbar-(stacked?74:104)));area.style.setProperty('--oms-panel-toolbar',toolbar+'px');return{min:Math.min(drawer.classList.contains('addDrawer')?128:116,max),max};};
+  const panelBounds=()=>{
+    const css=getComputedStyle(area);
+    const contentHeight=area.clientHeight-(parseFloat(css.paddingTop)||0)-(parseFloat(css.paddingBottom)||0);
+    const transport=Math.max(38,area.querySelector(':scope > .transport')?.getBoundingClientRect().height||38);
+    const stacked=usesStackedTimelineKeys(),toolbar=stacked?stackedToolbar:transport+24;
+    const adding=drawer.classList.contains('addDrawer');
+    // Leave room for all three rows of shapes on short touch displays.
+    // Keep the timeline reachable and allow the panel to scroll at its minimum.
+    let reserve=stacked?74:104;
+    if(adding&&matchMedia('(pointer:coarse)').matches)reserve=clamp(contentHeight-toolbar-232,48,reserve);
+    const max=Math.max(stacked?48:64,Math.floor(contentHeight-toolbar-reserve));
+    area.style.setProperty('--oms-panel-toolbar',toolbar+'px');
+    return{min:Math.min(adding?128:116,max),max};
+  };
   function savePanel(){try{localStorage.setItem(panelStorageKey,JSON.stringify(panelSizes));}catch(_){} }
   function finishPanel(cancel=false){
     if(!panelDrag)return;const state=panelDrag;panelDrag=null;
     if(cancel){if(state.before===undefined)delete panelSizes[state.key];else panelSizes[state.key]=state.before;}else savePanel();
     root.classList.remove('omsPanelResizing');try{state.handle.releasePointerCapture(state.pointer);}catch(_){}schedule();
   }
+  window.addEventListener('blur',()=>finishPanel(true));
+  window.addEventListener('orientationchange',()=>finishPanel(true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishPanel(true)});
   function mountPanelHandle(){
     // Overlay the existing header at the center of the WHOLE panel, including
     // Add Object and the effects rack whose content starts after a side rail.
@@ -65797,6 +65939,7 @@ const OMSTimelineMarkers20261030=(()=>{
   });
   read.addEventListener('keyup',e=>e.stopPropagation());
   window.addEventListener('blur',()=>cancelPress(true));
+  window.addEventListener('orientationchange',()=>cancelPress(true));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPress(true);});
  }
 
@@ -65858,14 +66001,7 @@ window.omsTimelineMarkers=OMSTimelineMarkers20261030;
  function cancel(block=false){const previous=press;press=null;if(!previous)return;clearTimeout(previous.timer);if(block)suppressed.add(previous.button);if(previous.kind==='pointer')try{if(previous.button.hasPointerCapture(previous.id))previous.button.releasePointerCapture(previous.id);}catch{}}
  function navigate(dir,edge=false){
   if(!available())return false;timeline.cancelTimelineMomentum();timeline.cancelScrollFrameSettle();
-  if(!edge){
-   if(window.omsTimelineMarkers.nearest(dir))return true;
-   // Only a tap on the outermost marker continues to the timeline boundary.
-   // Compare displayed frames, preserving imported millisecond marker times.
-   const markers=window.omsTimelineMarkers.rows(),marker=dir<0?markers[0]:markers.at(-1),
-    start=window.omsGroupWorkspace?.start()||0,fps=Math.max(1,Number(model.project.fps)||30);
-   if(!marker||Math.round(marker.t*fps)!==Math.round((model.time-start)*fps))return false;
-  }
+  if(!edge&&window.omsTimelineMarkers.nearest(dir))return true;
   clock.stop({continuePreRender:false});timeline.resetTransientTimelineGesture();timeline.jumpBoundary(dir>0);return true;
  }
  function begin(button,dir,kind,keyOrId,x=0,y=0){
@@ -65888,7 +66024,9 @@ window.omsTimelineMarkers=OMSTimelineMarkers20261030;
  }
  document.addEventListener('pointerup',e=>{if(press?.kind==='pointer'&&press.id===e.pointerId)cancel(press.long||press.owner!==scope()||!available());},true);
  document.addEventListener('pointercancel',e=>{if(press?.kind==='pointer'&&press.id===e.pointerId)cancel(true);},true);
- window.addEventListener('blur',()=>cancel(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel(true);});
+ window.addEventListener('blur',()=>cancel(true));
+ window.addEventListener('orientationchange',()=>cancel(true));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel(true);});
  for(const event of ['project:will-change','model:reset','model:restored'])bus.on(event,()=>cancel(true));
  const home=ui.showHome;ui.showHome=function(...a){cancel(true);return home.apply(this,a);};
 })();
@@ -70101,6 +70239,25 @@ html.omsMobileLandscapeDesktop #preRenderRecordBtn:not(.amMenuRow){left:35px!imp
       let rightSafeViewport=tr.right-8*scale.x;
       if(dr&&dr.width>0&&dr.height>0)rightSafeViewport=Math.min(rightSafeViewport,dr.left-6*scale.x);
 
+      if(matchMedia('(pointer:coarse)').matches && leftDock && dock){
+        const width=tr.width/scale.x;
+        const inset=width>=500?6:1;
+        const gap=width>=480?2:0;
+        const hit=Math.min(46,Math.floor((width-2*inset-9*gap)/10));
+        transport.style.setProperty('--mf-inset',inset+'px');
+        transport.style.setProperty('--mf-gap',gap+'px');
+        transport.style.setProperty('--mf-hit',hit+'px');
+        const pitch=hit+gap;
+        const origin=Math.max(inset+4*pitch+hit/2,
+          Math.min(anchorLocalX,width-inset-5*pitch-hit/2));
+        [play,...nav].forEach((button,i)=>{
+          this.writeControl(button,origin+[0,-2,-1,1,2][i]*pitch,anchorLocalY);
+        });
+        this.markLayout(transport);
+        this.lastDiagnostics=this.diagnostics();
+        return;
+      }
+
       const sideRoomLocal=Math.max(58,Math.min(
         (anchorViewportX-leftSafeViewport)/scale.x,
         (rightSafeViewport-anchorViewportX)/scale.x
@@ -70276,7 +70433,7 @@ html.omsMobileLandscapeDesktop #preRenderRecordBtn:not(.amMenuRow){left:35px!imp
     btn._omsHoldInit=true;
 
     let pressTimer=null;
-    let isLongPress=false;
+    let suppressPlayClick=false;
     let lastLongPressTime=0;
     let startX=0,startY=0;
 
@@ -70285,7 +70442,10 @@ html.omsMobileLandscapeDesktop #preRenderRecordBtn:not(.amMenuRow){left:35px!imp
       const isLoop=window.omsPlaybackLoop;
       if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
       window.omsSetPlayButtonVisual?.(!!(typeof model!=='undefined'&&model.playing));
-      showLoopToast(isLoop?'Mode Putar Berulang: Aktif':'Mode Putar Sekali: Aktif');
+      const lang=window.omsI18n.language;
+      showLoopToast(lang==='th'?(isLoop?'เปิดเล่นวนซ้ำ':'ปิดเล่นวนซ้ำ'):
+        lang==='id'?(isLoop?'Mode Putar Berulang: Aktif':'Mode Putar Sekali: Aktif'):
+        (isLoop?'Loop playback on':'Loop playback off'));
     }
 
     function showLoopToast(text){
@@ -70302,8 +70462,10 @@ html.omsMobileLandscapeDesktop #preRenderRecordBtn:not(.amMenuRow){left:35px!imp
       t._timer=setTimeout(()=>{t.style.opacity='0'},1600);
     }
 
+    let playPointer=null;
     btn.oncontextmenu=(e)=>{
       e.preventDefault();
+      if(e.pointerType==='touch'||e.pointerType==='pen')return;
       // On Android mobile/PWA, holding finger triggers contextmenu ~500ms after pointerdown.
       // Ignore this contextmenu event if toggleLoopMode was already executed by the hold timer within 1200ms!
       if(Date.now()-lastLongPressTime<1200)return;
@@ -70312,43 +70474,46 @@ html.omsMobileLandscapeDesktop #preRenderRecordBtn:not(.amMenuRow){left:35px!imp
 
     btn.addEventListener('pointerdown',(e)=>{
       if(e.button!==undefined&&e.button!==0)return;
-      isLongPress=false;
+      if(e.isPrimary===false||playPointer!==null)return;
+      playPointer=e.pointerId;
+      try{btn.setPointerCapture(e.pointerId)}catch{}
+      suppressPlayClick=false;
       startX=e.clientX;
       startY=e.clientY;
       clearTimeout(pressTimer);
       pressTimer=setTimeout(()=>{
-        isLongPress=true;
+        suppressPlayClick=true;
         lastLongPressTime=Date.now();
         toggleLoopMode();
       },450);
     },{passive:true});
 
     btn.addEventListener('pointermove',(e)=>{
-      if(!pressTimer)return;
+      if(!pressTimer||e.pointerId!==playPointer)return;
       // Allow minor natural finger roll (up to 22px) without cancelling hold
       if(Math.hypot(e.clientX-startX,e.clientY-startY)>22){
+        suppressPlayClick=true;
         clearTimeout(pressTimer);
         pressTimer=null;
       }
     },{passive:true});
 
-    const handlePointerEnd=()=>{
+    const handlePointerEnd=e=>{
+      if(e?.pointerId!=null&&playPointer!==e.pointerId)return;
+      if(playPointer!==null&&e?.type!=='pointerup')suppressPlayClick=true;
+      playPointer=null;
       clearTimeout(pressTimer);
       pressTimer=null;
-      // In PWA on Android, synthetic 'click' might not be dispatched after long press hold.
-      // Auto-clear isLongPress after 350ms so subsequent taps to play are never blocked!
-      if(isLongPress){
-        setTimeout(()=>{isLongPress=false;},350);
-      }
     };
-    btn.addEventListener('pointerup',handlePointerEnd,{passive:true});
-    btn.addEventListener('pointercancel',handlePointerEnd,{passive:true});
-
+    for(const type of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(type,handlePointerEnd);
+    window.addEventListener('blur',handlePointerEnd);
+    window.addEventListener('orientationchange',handlePointerEnd);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)handlePointerEnd()});
     btn.addEventListener('click',(e)=>{
-      if(isLongPress||(Date.now()-lastLongPressTime<400)){
+      if(suppressPlayClick && e.detail!==0){
         e.preventDefault();
         e.stopImmediatePropagation();
-        isLongPress=false;
+        suppressPlayClick=false;
       }
     },true);
   }
@@ -71422,12 +71587,22 @@ THE SOFTWARE.
       template: document.getElementById('omsTabTemplate')
     };
 
+    document.querySelectorAll('.mQuickCard,.mTutCard').forEach(card=>{
+      card.setAttribute('role','button');card.tabIndex=0;
+      card.addEventListener('keydown',event=>{
+        if(event.key==='Enter'||event.key===' '){event.preventDefault();card.click()}
+      });
+    });
     function switchMobileTab(targetTab) {
       if (!views[targetTab]) return;
 
+      const scroller=document.querySelector('#home .homeMain');
+      if(scroller)scroller.scrollTop=0;
+      if(window.ui?.projectSelectionActive?.())window.ui.exitProjectSelection();
       // Update tab buttons
       tabs.forEach(t => {
         t.classList.toggle('active', t.getAttribute('data-tab') === targetTab);
+        t.setAttribute('aria-pressed',String(t.dataset.tab===targetTab));
       });
 
       // Update views
@@ -71447,6 +71622,17 @@ THE SOFTWARE.
       }
     }
 
+    const router=window.omsAppBackRouter;
+    if(router){
+      const previous=router.handleInternalBack.bind(router);
+      router.handleInternalBack=()=>{
+        if(previous())return true;
+        if(bottomNav?.offsetHeight && !views.beranda.classList.contains('active')){
+          switchMobileTab('beranda');return true;
+        }
+        return false;
+      };
+    }
     tabs.forEach(tab => {
       tab.addEventListener('click', (e) => {
         e.preventDefault();
@@ -71528,7 +71714,10 @@ THE SOFTWARE.
 
       const cards = sourceList.querySelectorAll('.projectCard');
       if (!cards || cards.length === 0) {
-        targetGrid.innerHTML = '<div class="mRecentEmptyHint">Belum ada proyek. Tekan + untuk membuat proyek pertama.</div>';
+        const hint=document.createElement('div');
+        hint.className='mRecentEmptyHint';
+        hint.textContent=sourceList.querySelector('.emptyCopy p')?.textContent||'';
+        targetGrid.replaceChildren(hint);
         return;
       }
 
@@ -71569,6 +71758,7 @@ THE SOFTWARE.
         // cloneNode does not copy listeners. Bind this card directly so the
         // actual pointer/keyboard event reaches the normal project opener.
         window.ui.bindProjectCardActivation(clone, original.dataset.projectId);
+        window.ui.bindProjectCardLongPress(clone, {id:original.dataset.projectId});
         targetGrid.appendChild(clone);
       }
     }
@@ -71577,8 +71767,10 @@ THE SOFTWARE.
     // Observe changes to projectList to automatically sync recent projects
     const pList = document.getElementById('projectList');
     if (pList && window.MutationObserver) {
-      const observer = new MutationObserver(() => {
-        refreshRecentProjects();
+      // A selection class change is already mirrored by refreshProjectSelectionUI.
+      // Replacing the held card would send the release click to a different node.
+      const observer = new MutationObserver(records => {
+        if(records.some(r=>r.type==='childList'||r.target.classList.contains('projectThumb')))refreshRecentProjects();
       });
       observer.observe(pList, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     }
@@ -71588,44 +71780,10 @@ THE SOFTWARE.
     setTimeout(refreshRecentProjects, 350);
     setTimeout(refreshRecentProjects, 800);
 
-    // 4. One-tap Template Application
     document.querySelectorAll('[data-template-use]').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        e.preventDefault();
-        const tmplName = btn.getAttribute('data-template-use');
-        if (!tmplName) return;
-
-        if (typeof model !== 'undefined' && typeof ui !== 'undefined') {
-          // If already in project, apply template directly
-          if (model.project) {
-            ui.authorizeEditorOpen?.();
-            ui.showEditor();
-            ui.applyTemplate(tmplName);
-            if (typeof toast === 'function') toast('Templat berhasil diterapkan');
-          } else {
-            // Create a fresh project first
-            try {
-              model.createProject({
-                name: 'Proyek ' + tmplName.toUpperCase(),
-                width: 1080,
-                height: 1920,
-                fps: 30,
-                background: '#000000'
-              });
-              ui.authorizeEditorOpen?.();
-              ui.showEditor();
-              setTimeout(() => {
-                ui.applyTemplate(tmplName);
-                if (typeof toast === 'function') toast('Templat berhasil diterapkan');
-              }, 100);
-            } catch (err) {
-              console.warn('[OMS Mobile] Template create failed:', err);
-              triggerNewProject();
-            }
-          }
-        } else {
-          triggerNewProject();
-        }
+      btn.addEventListener('click', () => {
+        const title=btn.closest('.mTmplCard')?.querySelector('h4')?.textContent;
+        window.ui.createFromHomeTemplate(btn.dataset.templateUse,title||btn.dataset.templateUse);
       });
     });
 
@@ -71664,83 +71822,52 @@ THE SOFTWARE.
       });
     });
 
-    // 6. Mobile Bottom Sheet Swipe Down to Dismiss (#drawer)
-    const drawer = document.getElementById('drawer');
-    if (drawer) {
-      let touchStartY = 0;
-      let isDraggingDrawer = false;
-
-      drawer.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 1 && e.target.closest('.drawerHead, #drawer::before')) {
-          touchStartY = e.touches[0].clientY;
-          isDraggingDrawer = true;
-        }
-      }, { passive: true });
-
-      drawer.addEventListener('touchmove', (e) => {
-        if (!isDraggingDrawer) return;
-        const currentY = e.touches[0].clientY;
-        const deltaY = currentY - touchStartY;
-        if (deltaY > 0) {
-          drawer.style.transform = `translateY(${deltaY}px)`;
-        }
-      }, { passive: true });
-
-      drawer.addEventListener('touchend', (e) => {
-        if (!isDraggingDrawer) return;
-        isDraggingDrawer = false;
-        const touchEndY = e.changedTouches[0].clientY;
-        const deltaY = touchEndY - touchStartY;
-        drawer.style.transform = '';
-        if (deltaY > 60) {
-          if (typeof ui !== 'undefined' && ui.closeDrawer) {
-            ui.closeDrawer();
-          } else {
-            drawer.classList.add('hidden');
-          }
-        }
-      });
+    const drawer=document.getElementById('drawer');
+    let swipe=null, pinch=null;
+    function resetSwipe(){
+      if(swipe)drawer.style.transform='';
+      swipe=null;
     }
-
-    // 7. Pinch-to-zoom in Editor Viewport for Mobile Devices
-    const viewport = document.getElementById('viewport');
-    if (viewport && typeof model !== 'undefined') {
-      let initialDist = 0;
-      let initialZoom = 1;
-
-      viewport.addEventListener('touchstart', (e) => {
-        if (e.touches.length === 2) {
-          initialDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          initialZoom = model.zoom || 1;
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 2 && initialDist > 0) {
-          const currentDist = Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          );
-          const factor = currentDist / initialDist;
-          const newZoom = Math.max(0.2, Math.min(4.0, initialZoom * factor));
-          model.zoom = newZoom;
-          if (typeof ui !== 'undefined' && ui.applyCompositionFitZoom) {
-            const wrap = document.getElementById('canvasWrap');
-            if (wrap) wrap.style.transform = `scale(${newZoom})`;
-          }
-        }
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', (e) => {
-        if (e.touches.length < 2) {
-          initialDist = 0;
-        }
-      });
-    }
-
+    drawer.addEventListener('touchstart',e=>{
+      resetSwipe();
+      if(e.touches.length!==1||!e.target.closest('.drawerHead')||
+          e.target.closest('button,input,select,textarea,[role=button],.omsPanelResize'))return;
+      const t=e.touches[0];
+      swipe={x:t.clientX,y:t.clientY,head:e.target.closest('.drawerHead')};
+    },{passive:true});
+    drawer.addEventListener('touchmove',e=>{
+      if(!swipe)return;
+      const t=e.touches[0],dy=t.clientY-swipe.y;
+      if(e.touches.length!==1||Math.abs(t.clientX-swipe.x)>Math.max(12,dy)||!swipe.head.isConnected){
+        resetSwipe();return;
+      }
+      drawer.style.transform=dy>8?'translateY('+dy+'px)':'';
+    },{passive:true});
+    drawer.addEventListener('touchend',e=>{
+      const close=swipe?.head.isConnected && e.changedTouches[0].clientY-swipe.y>60;
+      resetSwipe();
+      if(close)window.ui.closeDrawer();
+    });
+    drawer.addEventListener('touchcancel',resetSwipe);
+    const viewport=document.getElementById('viewport');
+    const distance=touches=>Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY);
+    // The existing 3D camera controller owns 3D gestures. A 2D pinch
+    // resizes the canvas once, without leaving a second CSS scale on it.
+    viewport.addEventListener('touchstart',e=>{
+      pinch=null;
+      if(e.touches.length===2 && window.model.project && !model.scene3DActive() && !ui.vectorPenState){
+        pinch={distance:Math.max(1,distance(e.touches)),zoom:model.zoom};
+      }
+    },{passive:true});
+    viewport.addEventListener('touchmove',e=>{
+      if(pinch&&e.touches.length===2)ui.setZoom(pinch.zoom*distance(e.touches)/pinch.distance);
+    },{passive:true});
+    const resetTouch=()=>{pinch=null;resetSwipe()};
+    viewport.addEventListener('touchend',resetTouch);
+    viewport.addEventListener('touchcancel',resetTouch);
+    window.addEventListener('blur',resetTouch);
+    window.addEventListener('orientationchange',resetTouch);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)resetTouch()});
     console.log('[OMS Mobile] Mobile device overhaul loaded successfully.');
   }
 
@@ -72034,6 +72161,9 @@ THE SOFTWARE.
     }
 
     btn.onclick = toggleMenu;
+    menu.addEventListener('click',e=>{
+      if(e.target.closest('button.amMenuRow:not(:disabled)'))closeMenu();
+    });
     window.addEventListener('resize',()=>{
       if(!menu.classList.contains('hidden'))window.ui.positionToolbarPopup(menu,btn);
     },{passive:true});
@@ -72041,7 +72171,7 @@ THE SOFTWARE.
       e.stopPropagation();
       closeMenu();
     });
-    backdrop?.addEventListener('pointerdown', (e) => {
+    backdrop?.addEventListener('click', (e) => {
       e.stopPropagation();
       closeMenu();
     });
@@ -72112,11 +72242,12 @@ THE SOFTWARE.
     } catch(e){}
 
     let isDragging = false;
+    let splitPointer=null;
     let startX = 0;
     let startWidth = 0;
 
     function onPointerMove(e){
-      if (!isDragging) return;
+      if (!isDragging||e.pointerId!==splitPointer) return;
       e.preventDefault();
       const mainRect = main.getBoundingClientRect();
       const deltaX = e.clientX - startX;
@@ -72127,8 +72258,9 @@ THE SOFTWARE.
     }
 
     function onPointerUp(e){
-      if (!isDragging) return;
+      if (!isDragging || (e.pointerId!=null&&e.pointerId!==splitPointer))return;
       isDragging = false;
+      splitPointer=null;
       splitter.classList.remove('dragging');
       try { splitter.releasePointerCapture(e.pointerId); } catch(e){}
       window.removeEventListener('pointermove', onPointerMove, true);
@@ -72146,8 +72278,12 @@ THE SOFTWARE.
       } catch(e){}
     }
 
+    splitter.addEventListener('lostpointercapture',onPointerUp);
+    window.addEventListener('blur',onPointerUp);
+    window.addEventListener('orientationchange',onPointerUp);
     splitter.addEventListener('pointerdown', (e) => {
-      if (window.innerWidth < 900) return;
+      if (window.innerWidth < 900 || isDragging || !e.isPrimary) return;
+      splitPointer=e.pointerId;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       isDragging = true;
       startX = e.clientX;
@@ -72238,6 +72374,7 @@ THE SOFTWARE.
 
       const input = document.getElementById('editorTitleInlineInput');
       if (!input) return;
+      input.value=currentTitle;
       input.focus();
       input.select();
 
@@ -72250,7 +72387,7 @@ THE SOFTWARE.
         if (modelRef?.project) {
           modelRef.project.name = newName;
         }
-        titleEl.innerHTML = `${newName} ${smallText}`;
+        titleEl.replaceChildren(newName+' ',...(smallEl?[smallEl]:[]));
         const uiRef = getAppUi();
         if (uiRef?.syncProject && modelRef?.project) {
           try { uiRef.syncProject(); } catch (e) {}
@@ -72264,7 +72401,7 @@ THE SOFTWARE.
       function cancel() {
         if (committed) return;
         committed = true;
-        titleEl.innerHTML = `${currentTitle} ${smallText}`;
+        titleEl.replaceChildren(currentTitle+' ',...(smallEl?[smallEl]:[]));
       }
 
       input.addEventListener('keydown', (ke) => {
@@ -72320,6 +72457,137 @@ THE SOFTWARE.
 </style>
 
 
+<style id="motionflow-touch">
+#editor .previewArea .previewTools .zoomCtl {flex:0 1 174px;align-items:center;gap:4px}
+#editor .zoomCtl button {background:transparent;color:var(--text);min-width:36px;height:36px;border:0;padding:0;border-radius:8px;font-size:19px}
+#editor .zoomCtl button:active {background:var(--mf-selected)}
+
+/* Touch layouts share the same actions in either orientation. The editor
+   can still use a two-pane layout independently of the home screen. */
+@media (pointer:coarse) {
+  #home button, #home :is(.mQuickCard,.mTutCard), #newModal button {touch-action:manipulation}
+  #home .homeTopActions :is(.rightBtn,#homeImportMain,#homeAMLink) {height:42px!important;min-width:42px!important}
+  #home .homeTopActions #homeInstallBtn {display:none!important}
+  #home .mSectionMoreBtn,#home .mTmplUseBtn,#newModal .seg button {min-height:42px}
+  #home .mQuickCard,#home .mTutCard {cursor:pointer}
+  #home .mQuickCard:focus-visible,#home .mTutCard:focus-visible {outline:2px solid var(--mf-blue)}
+  #home .mQuickText b {font-size:13px}
+  #home .mQuickText span {font-size:11px}
+  #home .mNavTab span {font-size:11px!important}
+  #home .mPwaNotifCloseBtn {height:38px!important;width:38px!important}
+  #home .mPwaNotifInstallBtn {min-height:36px}
+  #home .projectSort,#home .projectSort select {min-height:40px}
+  #home .projectSort select {font-size:13px!important}
+  #newModal .aspectGrid {gap:6px;grid-template-columns:repeat(6,minmax(0,1fr))}
+  #newModal .aspect {min-width:0;overflow-wrap:anywhere;padding-inline:1px}
+  #newModal .aspect .ratioIcon i {max-width:90%}
+  #newModal #closeNew,.languageSheet #languageClose {width:44px;height:44px;top:-12px}
+  #newModal .settingRow {grid-template-columns:minmax(0,1fr) minmax(0,55%)}
+  #newModal :is(input,select) {font-size:14px;min-height:42px}
+  #newModal .createBtn {height:48px;font-size:15px}
+  #newModal.isClosing {pointer-events:none}
+  #editor .editorTop :is(#backHome,#settingsBtn,#openExport,.omsLayerBar250 button) {
+    min-width:42px!important;min-height:42px!important;padding:0!important;
+  }
+  #editor .timelineArea>.transport {min-height:44px!important}
+  html.omsPanelOpen #editor .editorMain .timelineArea:has(>#drawer.addDrawer:not(.hidden)){
+    grid-template-rows:var(--oms-panel-toolbar,68px) minmax(48px,1fr) minmax(48px,var(--oms-panel-height,250px))!important;
+  }
+  #editor .timelineArea>.transport :is(#transportRightDock,#transportLeftDock) {gap:var(--mf-gap,2px)!important}
+  #editor .timelineArea>.transport #transportRightDock {right:var(--mf-inset,3px)!important}
+  #editor .timelineArea>.transport #transportLeftDock {left:var(--mf-inset,3px)!important}
+  #editor .timelineArea>.transport :is(#transportRightDock button,#transportLeftDock button,button.omsPlayheadAnchoredControl) {
+    width:var(--mf-hit,32px)!important;min-width:0!important;max-width:none!important;
+    height:44px!important;min-height:44px!important;max-height:none!important;
+    padding:0!important;margin:0!important;flex:none!important;box-sizing:border-box!important;
+    touch-action:manipulation!important;
+  }
+  #editor .timelineArea>.transport button:active {background:#18344e!important;color:#78ceff!important}
+  #editor .timelineArea>.transport button svg {pointer-events:none}
+  #editor .timelineArea>.transport #playBtn {touch-action:none!important}
+  #editor .timelineArea>#plusBtn {width:48px!important;height:48px!important}
+  html #editor .editorMain .timelineArea>#timeRead.timeRead {height:24px!important;top:calc(var(--oms-ruler-top,44px) + 14px)!important}
+  #editor .layerActionRow,#editor #viewmodeMenu .amMenuRow {min-height:44px}
+  #editor .layerActionsClose,#editor #viewmodeMenuClose,#editor #layerActionsClose {min-width:40px;min-height:40px}
+  #editor #editorSplitHandle::after {content:"";position:absolute;inset:-8px -12px;touch-action:none}
+  #editor #desktopHorizontalSplitter,#editor #editorSplitHandle {position:relative}
+  #editor #desktopHorizontalSplitter::before {content:"";position:absolute;inset:0 -7px;touch-action:none}
+  #editor #drawer .drawerHead {touch-action:pan-x}
+  #editor #drawer .drawerHead button {touch-action:manipulation}
+  #editor #drawer .amDot {position:relative;cursor:pointer}
+  #editor #drawer .amDot::before {content:"";position:absolute;inset:-9px -6px}
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer #amShapePagination {gap:22px!important}
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer #buttonCloseAdd {
+    position:sticky;bottom:0;z-index:2;background:#202638!important;
+  }
+  #editor #drawer .amQuickBtn,#editor #drawer .amCloseBtn {touch-action:manipulation}
+  #exportSheet .exportTop button,#exportSheet .exportFoot button,#exportSheet select {min-height:42px!important}
+  #editor .editorMain:not(.portraitSideControls) .timelineArea:not(:has(>#drawer:not(.hidden))) {
+    grid-template-rows:44px minmax(0,1fr) 0px!important;
+  }
+}
+@media (pointer:coarse) and (orientation:portrait) and (max-height:680px) {
+  html.omsPanelPortrait #editor .editorMain:has(#drawer.addDrawer:not(.hidden)){
+    grid-template-rows:minmax(100px,.34fr) minmax(234px,.66fr)!important;
+  }
+}
+@media (pointer:coarse) and (max-height:385px), (pointer:coarse) and (orientation:portrait) and (max-height:600px) {
+  html.omsPanelOpen #editor .editorMain .timelineArea>#drawer.addDrawer .amContentHolder{padding-block:3px!important}
+  html.omsPanelOpen #editor .editorMain .timelineArea>#drawer.addDrawer .amShapeViewPagerWrap{min-height:138px!important}
+  html.omsPanelOpen #editor .editorMain .timelineArea>#drawer.addDrawer .amShapeGrid{grid-template-rows:repeat(3,minmax(38px,1fr))!important}
+  html.omsPanelOpen #editor .editorMain .timelineArea>#drawer.addDrawer .amShapeItem{min-height:38px!important}
+}
+@media (pointer:coarse) and (max-width:379px) {
+  #newModal .aspectGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #home .homeBrand .homeWordmark b {font-size:14px!important}
+  #home .homeTopActions {gap:3px!important}
+  #home .mQuickCard {padding:10px;gap:8px}
+}
+@media (pointer:coarse) and (min-width:600px) {
+  #home .homeTop {height:calc(64px + var(--oms-sat))!important}
+  #home .homeMain {width:min(1152px,100%)!important;margin-inline:auto!important;padding:0!important}
+  #home .omsMobileTabView {padding:20px clamp(20px,3vw,40px) 32px}
+  #home .mHomeHero {padding:24px}
+  #home .mHomeHeroTitle {font-size:24px}
+  #home .mHomeHeroSub {font-size:15px;line-height:1.5;max-width:none}
+  #home .mHomeHeroBtn {min-height:46px;font-size:15px}
+  #home .mQuickGrid {gap:14px}
+  #home .mQuickText b,#home .mTutInfo h3,#home .mTmplBody h4 {font-size:15px}
+  #home .mQuickText span,#home .mTutInfo p,#home .mTmplBody p {font-size:13px;line-height:1.45}
+  #home .mNavTab span,#home .mTmplUseBtn {font-size:13px!important}
+  #home .mSectionTitle {font-size:18px}
+  #home .mSectionMoreBtn {font-size:14px}
+  #home .mRecentProjectsGrid,#home .projectGrid {grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))!important;gap:14px!important}
+  #home .mRecentEmptyHint {grid-column:1/-1;font-size:14px}
+  #home .mTmplGrid {grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  #home .mTmplBody {display:flex;flex-direction:column;flex:1}
+  #home .mTmplUseBtn {margin-top:auto}
+  #home #mobileBottomNav {padding-inline:max(5%,calc((100vw - 1000px)/2))!important}
+  #newModal .modal {width:min(650px,94vw)!important;border-radius:20px!important;padding:24px!important;font-size:15px}
+  #newModal.modalShade {place-items:center!important}
+  #newModal .aspect {font-size:13px}
+  #editor .editorTop :is(#backHome,#settingsBtn,#openExport,.omsLayerBar250 button) {min-width:44px!important;min-height:44px!important}
+  #editor .editorTitle {font-size:16px!important}
+  #editor .editorTitle small {font-size:12px!important}
+  #editor .timelineArea>#plusBtn {width:54px!important;height:54px!important}
+  #editor .timelineArea>.transport :is(#transportRightDock,#transportLeftDock) svg,
+  #editor .timelineArea>.transport button.omsPlayheadAnchoredControl svg {width:23px!important;height:23px!important}
+  #editor #drawer.omsInspectorRootModern .omsInsCard .omsInsCardLabel {font-size:13px!important;line-height:1.25!important}
+  #editor #drawer.omsInspectorRootModern .omsInsCard .omsInsCardIcon svg {width:23px!important;height:23px!important}
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer .amTab span:not(.amNewBadge),
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer .amQuickBtn span {font-size:12px!important}
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer .amQuickAddBar>button.amQuickBtn,
+  html.omsPanelOpen #editor .timelineArea>#drawer.addDrawer .amQuickAddBar>button.amCloseBtn {min-height:44px!important}
+  #editor .timelineArea>#drawer .drawerHead button {min-width:40px;min-height:38px}
+  #editor #drawer .propRow label {font-size:13px}
+  #editor #drawer .amShapeItem svg {width:30px!important;height:30px!important}
+  #exportSheet .exportBody {font-size:14px}
+  #exportSheet :is(.exportFormatChoice,.exportSettingsCard label,.exportEngineSeg button) {font-size:13px!important}
+}
+@media (pointer:coarse) and (min-width:960px) {
+  #home .mQuickGrid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </body>
 
 

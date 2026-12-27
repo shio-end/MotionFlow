@@ -1,5 +1,12 @@
 # MotionFlow changelog
 
+## 2026-12-27 — Touch controls and Android 1.1.0-test
+
+- Made Home navigation and templates available on wide touch displays. Increased touch areas for timeline actions, panel handles, and editor controls.
+- Fixed project creation from templates and the Element tab, selection by long press, and Back navigation in menus, dialogs, and freehand mode.
+- Updated playback, timeline navigation, pinch zoom and panel gestures to handle interruption and orientation changes. Kept Thai characters in exported file names.
+- Packaged the Android preview with a separate application ID for side-by-side installation. See [project transfer steps](android/README.md#moving-projects-from-10).
+
 ## 2026-12-27 — MotionFlow
 
 - Updated app branding and download names. Storage keys and project formats remain unchanged.
