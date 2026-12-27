@@ -2,17 +2,25 @@
 
 [Download the test APK](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk)
 
-Version 1.1.0-test runs on Android 8.0 or later with an up-to-date Android System WebView. The app packages the editor, icons, preview images and QR decoder locally. External libraries, links, AI models and some codecs depend on network or device support. The app uses the Android document picker for imports and exports. Keep the app open until the save completes.
+Version 1.2.0-test runs on Android 8.0 or later with an up-to-date Android System WebView. The app packages the editor, icons, preview images and QR decoder locally. External libraries, links, AI models and some codecs depend on network or device support. The app uses the Android document picker for imports and exports. Keep the app open until the save completes.
 
 Projects are stored in this app's WebView. They are separate from your browser projects. Export a project bundle before uninstalling or changing builds. Uninstalling deletes app-local data.
 
+## AI editing and MCP
+
+[คู่มือภาษาไทย พร้อมคำสั่งตัวอย่าง](AI.md)
+
+Tap **✦ AI** in the editor. On-device commands include `Split in half`, `Cut 1-3`, `Trim 0-4`, `Remove silence`, `Join clips`, `Volume 50%`, `Fade 0.4`, `Zoom 120%` and `Caption Welcome`. Smart Cut clusters the audio envelope locally. Free-form planning requires an OpenAI or Gemini API key and compatible model. The Android bridge sends instructions and timing metadata, keeping media and filenames local. Review cloud and MCP proposals on the device. Each accepted batch is one undo step.
+
+The checked-in 1.2 APK uses the same package and signing certificate as the checked-in 1.1 APK. Export a backup first. Builds generated on another machine may have a different key.
+
 ## Moving projects from 1.0
 
-The preview uses a separate application ID (`io.github.shioend.motionflow.preview`) and test signing certificate. It appears as **MotionFlow 1.1** next to the original app. Keep the original installed while transferring projects.
+The preview uses a separate application ID (`io.github.shioend.motionflow.preview`) and test signing certificate. It appears as **MotionFlow 1.2** next to the original app. Keep the original installed while transferring projects.
 
 1. Open each project in MotionFlow 1.0, select **Export** and choose **Project Bundle**.
 2. Save the `.omproj` file with the Android document picker.
-3. Open **MotionFlow 1.1**, tap **Import** on Home and select that file. Check your layers and media before removing the original app.
+3. Open **MotionFlow 1.2**, tap **Import** on Home and select that file. Check your layers and media before removing the original app.
 
 ## Build from source
 
@@ -27,3 +35,7 @@ The script packages the current web app, compiles the Java activity, signs the A
 The test key is created in ~/.android/motionflow-test.keystore on the build machine. Keep it private. A fresh build environment generates a different test key. Android requires matching signing keys for in-place updates. For distribution, use a persistent private release key and increase the version code with each release.
 
 The test APK uses the upstream project's GPL-3.0-only license. See [LICENSE](../LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.txt).
+
+## Regression checks
+
+Run `python tests/touch_smoke.py` and `python tests/assistant_smoke.py` from the repository root after building. These tests need Python, Playwright with Chromium, FFmpeg and a JDK. The assistant check uses a synthetic clip, Chromium with the APK's assets, a simulated Android message channel and provider response, and the Java HTTP listener on loopback port 39712. It does not require a cloud key or test Android hardware.

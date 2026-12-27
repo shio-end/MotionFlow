@@ -1,5 +1,12 @@
 # MotionFlow changelog
 
+## 2026-12-28 — MotionFlow 1.2.0-test
+
+- Added a Thai and English editing panel, offline commands and adaptive silence cuts. Each edit batch shares a single Undo step.
+- Added optional OpenAI and Gemini planning with session-only credentials and review on the device.
+- Added a paired loopback MCP listener for timeline metadata and edit proposals.
+- Added regression checks for the packaged editor, audio cuts, invalid and stale plans, and the MCP transport.
+
 ## 2026-12-27 — Touch controls and Android 1.1.0-test
 
 - Made Home navigation and templates available on wide touch displays. Increased touch areas for timeline actions, panel handles, and editor controls.

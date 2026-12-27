@@ -1,11 +1,14 @@
 /* MotionFlow Effect Browser & Direct Color Picker Update (2026-12-05) PWA service worker.
    Network-first navigation keeps GitHub deployments fresh while retaining an
    offline shell. User-imported Blob/File media is never cached here. */
-const CACHE_NAME = 'motionflow-pwa-20261227-touch-v2';
+const CACHE_NAME = 'motionflow-pwa-20261228-ai-v3';
 const SHELL = [
   './',
   './manifest.webmanifest',
   './assets/vendor/jsQR-1.4.0.js',
+  './assets/ai/editor.js',
+  './assets/ai/panel.js',
+  './assets/ai/panel.css',
   './icons/motionflow-192.png',
   './icons/motionflow-512.png',
   './icons/motionflow-maskable-512.png',

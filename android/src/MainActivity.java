@@ -16,6 +16,7 @@ public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String ROOT = "https://" + HOST + "/";
     private WebView web;
+    private AssistantBridge assistant;
     private ValueCallback<Uri[]> picker;
     private final HandlerThread io = new HandlerThread("MotionFlow export");
     private Handler worker;
@@ -69,7 +70,10 @@ public final class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView view, String url) {
-                if (channel != null || !(ROOT + "index.html").equals(url)) return;
+                if (!(ROOT + "index.html").equals(url)) return;
+                if (assistant != null) assistant.close();
+                assistant = new AssistantBridge(MainActivity.this,view,ROOT);
+                if (channel != null) return;
                 WebMessagePort[] pair = view.createWebMessageChannel();
                 channel = pair[0];
                 channel.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
@@ -180,7 +184,12 @@ public final class MainActivity extends Activity {
             if ("true".equals(result)) finish();
         });
     }
+    @Override protected void onStop() {
+        if (assistant != null) assistant.suspend();
+        super.onStop();
+    }
     @Override protected void onDestroy() {
+        if (assistant != null) assistant.close();
         if (picker != null) picker.onReceiveValue(null);
         worker.post(() -> {
             try { if (output != null) output.close(); } catch (IOException ignored) { }

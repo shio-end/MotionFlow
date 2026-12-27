@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.shioend.motionflow.preview" android:versionCode="2" android:versionName="1.1.0-test">
+    package="io.github.shioend.motionflow.preview" android:versionCode="3" android:versionName="1.2.0-test">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
     <uses-permission android:name="android.permission.INTERNET"/>
-    <application android:label="MotionFlow 1.1" android:icon="@mipmap/ic_launcher"
+    <application android:label="MotionFlow 1.2" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:hardwareAccelerated="true"
         android:enableOnBackInvokedCallback="false">
