@@ -1,5 +1,12 @@
 # MotionFlow changelog
 
+## 2026-12-28 — MotionFlow 1.2.1-test
+
+- Replaced the launcher, web icons, splash and welcome screen with MotionFlow’s blue filmstrip logo. The logo is also available as an image layer in the shape picker.
+- Added the MotionFlow version, documentation, Android download, feedback and source links to About. Kept searchable credits and licenses in a separate tab.
+- Updated the welcome text in 14 languages. Added Thai and English guides for AI, keyframes, 3D, masks, effects and export.
+- Renamed XML and JSON downloads while retaining project formats, existing storage and the Android package ID.
+
 ## 2026-12-28 — MotionFlow 1.2.0-test
 
 - Added a Thai and English editing panel, offline commands and adaptive silence cuts. Each edit batch shares a single Undo step.
@@ -17,6 +24,8 @@
 ## 2026-12-27 — MotionFlow
 
 - Updated app branding and download names. Storage keys and project formats remain unchanged.
+
+# Upstream history · Open Motion
 
 ## 2026-12-20 — Alight Motion–Style Inspector Redesign (Color & Fill, Blending & Opacity, Edit Shape & Pen Tool)
 

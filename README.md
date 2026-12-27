@@ -1,211 +1,63 @@
+<p align="center">
+  <img src="icons/motionflow-512.png" width="116" alt="โลโก้ MotionFlow">
+</p>
 <h1 align="center">MotionFlow</h1>
-
 <p align="center">
-  <img
-    src="icons/motionflow-512.png"
-    width="150"
-    alt="MotionFlow Logo"
-  />
+  ตัดต่อวิดีโอและสร้างภาพเคลื่อนไหวบนมือถือ แท็บเล็ต และเว็บ<br>
+  <strong>1.2.1-test</strong> · Android 8.0+ · GPL-3.0-only
+</p>
+<p align="center">
+  <a href="https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk"><strong>ดาวน์โหลด MotionFlow.apk</strong></a>
+  · <a href="android/AI.md">คู่มือ AI และ MCP</a>
+  · <a href="CHANGELOG.md">ประวัติการอัปเดต</a>
 </p>
 
 <p align="center">
-  <strong>Free and open-source browser-based animation and video editing project.</strong>
+  <img src="docs/home.png" width="30%" alt="หน้าแรกของ MotionFlow">
+  <img src="docs/editor.png" width="30%" alt="เลเยอร์โลโก้ MotionFlow บนไทม์ไลน์">
+  <img src="docs/assistant.png" width="30%" alt="หน้าต่างคำสั่ง MotionFlow AI">
 </p>
 
-<p align="center">
-  <a href="index.html">MotionFlow source</a>
-  ·
-  <a href="LICENSE">GNU General Public License v3.0</a>
-</p>
+## เริ่มตัดต่อ
 
-MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors.
+1. ติดตั้ง [MotionFlow.apk](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk) แล้วเปิดแอปที่มีไอคอนแถบฟิล์มสีฟ้าล้อมปุ่มเล่น แตะโลโก้หน้าแรกเพื่อตรวจสอบรุ่นหรือเปิดคู่มือ
+2. แตะ **เริ่มโปรเจกต์ใหม่** ตั้งขนาดและอัตราเฟรม แล้วแตะ **สร้างโปรเจกต์**
+3. ในหน้าตัดต่อ แตะ **✦ AI** แล้วเลือก **+ สื่อ** เพื่อนำเข้าคลิปจากเครื่อง ลองใช้คลิปยาวกว่า 5 วินาที
+4. เลือก **บนเครื่อง** พิมพ์ `ตัดออก 1-3` แล้วแตะ **ตัดต่อทันที** แอปจะตัดช่วงวินาทีที่ 1 ถึง 3 และเลื่อนส่วนที่เหลือของเลเยอร์นั้นมาต่อกัน ลองเล่นดูรอยต่อหรือแตะ **ย้อนกลับ** เพื่อคืนคลิป
+5. ส่งออกวิดีโอเมื่อตัดต่อเสร็จ หากต้องการกลับมาแก้ไข ให้ส่งออก **ชุดรวมโปรเจกต์** เป็นไฟล์ `.omproj` ด้วย
 
-## Android
+## เครื่องมือตัดต่อ
 
-[Download MotionFlow.apk](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk) · [Build instructions and storage notes](android/README.md)
+- วางรูปภาพ คลิป เสียง ข้อความ และรูปทรงเป็นเลเยอร์ เพิ่มโลโก้ MotionFlow ได้จากเมนูรูปร่าง
+- กำหนดการเคลื่อนไหวด้วยคีย์เฟรมและกราฟความเร็ว ใช้มาสก์ เอฟเฟกต์ และกล้อง 3 มิติ
+- เปิดแท็บ **บทเรียน** เพื่อดูวิธีใช้เครื่องมือทีละขั้นตอน
 
-Android 8.0+ test build 1.2.0. Use a current Android System WebView. This preview installs alongside 1.0. Follow the [project transfer steps](android/README.md#moving-projects-from-10) to move your work before uninstalling the older build.
+| โหมด | ใช้ทำอะไร | สิ่งที่ต้องใช้ |
+| --- | --- | --- |
+| บนเครื่อง | แบ่งคลิป ตัดบางช่วง ปรับเสียง หรือตัดช่วงเงียบด้วย Smart Cut | ใช้คำสั่งไทยหรืออังกฤษตาม [ตัวอย่าง](android/AI.md) โดยไม่ใช้คีย์ |
+| Cloud AI | อธิบายสิ่งที่ต้องการด้วยภาษาทั่วไป แล้วตรวจแผนก่อนยืนยัน | APK, อินเทอร์เน็ต และคีย์ OpenAI หรือ Gemini ของผู้ใช้ |
+| MCP | ให้ไคลเอนต์อ่านข้อมูลไทม์ไลน์และเสนอรายการแก้ไขเพื่อยืนยันบนมือถือ | APK และไคลเอนต์ที่จับคู่ด้วยโทเคนของเซสชัน |
 
-### MotionFlow 1.2
+Cloud AI ส่งคำสั่งและข้อมูลประกอบของไทม์ไลน์ไปยังผู้ให้บริการที่เลือก ไฟล์สื่อและชื่อไฟล์อยู่ในเครื่อง บริการภายนอกอาจคิดค่าใช้จ่ายตามบัญชีของผู้ใช้ ดูวิธีเชื่อมต่อและขอบเขตข้อมูลใน [คู่มือ MotionFlow AI](android/AI.md)
 
-Tap **✦ AI** to cut clips, detect pauses on-device, sequence video layers and add captions or keyframes. Cloud planning and paired MCP clients can propose edits for approval on the device. [คู่มือภาษาไทยและการเชื่อม MCP](android/AI.md) · [Android setup](android/README.md#ai-editing-and-mcp)
+## การอัปเดตและข้อมูลโปรเจกต์
 
-## Project Status
+รุ่นนี้เป็นรุ่นทดสอบ โปรเจกต์บนเว็บกับใน APK เก็บแยกกัน **สำรองงานเป็นไฟล์ .omproj ก่อนเปลี่ยนรุ่นหรือลบแอป** การถอนการติดตั้งจะลบข้อมูลที่อยู่ในแอป
 
-**🟨 PROTOTYPE / WORK IN PROGRESS**
+APK ในคลังนี้ใช้แพ็กเกจและลายเซ็นเดียวกับรุ่น 1.1 และ 1.2.0 ที่เผยแพร่ในคลังนี้ ผู้ใช้รุ่น 1.0 ให้อ่าน[วิธีย้ายโปรเจกต์](android/README.md#moving-projects-from-10) ก่อนลบแอปเดิม ความละเอียดและรูปแบบวิดีโอที่ใช้ได้ขึ้นกับอุปกรณ์และ Android System WebView
 
-MotionFlow is still under active development and is **not production-ready yet**.
-Features, project formats, UI behavior, and internal systems may continue to change.
+## Web and Android development
 
----
+MotionFlow is a video and motion graphics editor maintained in [shio-end/MotionFlow](https://github.com/shio-end/MotionFlow). The Android package runs the bundled editor in WebView and uses the Android file picker for imports and exports.
 
+Serve the repository root locally, then open [localhost](http://localhost:8000/) in a current Chromium browser. PWA installation requires a supported browser on localhost or HTTPS. External resources and some codecs require network access or device support.
 
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
----
+See [Android build and test instructions](android/README.md) for the SDK, signing details and regression checks. A fresh build environment creates a different test key. For feedback, [open an issue](https://github.com/shio-end/MotionFlow/issues) with the app version, device, screen orientation and steps to reproduce. Remove personal media, keys and tokens before sharing examples.
 
-## Try MotionFlow
+## Credits and license
 
-MotionFlow currently runs directly in a modern web browser:
-
-Open the local [index.html](index.html) in Chrome to start MotionFlow.
-
-**Recommended browser:** Google Chrome.
-
-Some features may not work correctly in other browsers.
-
-No installation, build step, or development server is required.
-
----
-
-## About MotionFlow
-
-**MotionFlow** is a free and open-source browser-based animation and video
-editing project designed with a strong focus on mobile workflows.
-
-The project currently focuses on keyframe animation, vector editing,
-layer-based editing, 3D transforms, timeline controls, and experimental
-high-performance rendering.
-
-More advanced motion graphics and visual effects features are still under
-active development.
-
----
-
-## Features
-
-### ⌨️ Keyframe Animation
-
-Animate layer properties using timeline-based keyframes with interpolation
-controls.
-
-### 📈 Curve & Easing Editing
-
-Fine-tune animation timing using easing controls and curve editing tools.
-
-### ✒️ Vector Path Editing
-
-Create and edit vector paths with anchors, Bézier handles, point insertion,
-open and closed paths, and touch-oriented editing controls.
-
-### 🧭 3D Transform Controls
-
-Work with position and rotation in 3D space, including camera-oriented
-transform workflows.
-
-### 🧱 Layer-Based Editing
-
-Build compositions using multiple editable layers with timeline controls,
-visibility, ordering, and contextual property editing.
-
-### 🎚️ Timeline Editing
-
-Control layer timing, keyframes, playback position, duration, and animation
-properties through the timeline interface.
-
-### ⚡ Rendering & Playback
-
-MotionFlow includes experimental rendering and playback systems focused on
-performance, GPU acceleration, export quality, and mobile hardware.
-
-### 📱 Mobile-First Interface
-
-The editor is designed around touch interaction while remaining usable on
-desktop browsers.
-
-### 🌐 Browser Based
-
-MotionFlow currently runs directly in a modern web browser without requiring
-a traditional installation or build process.
-
-### 📲 Progressive Web App
-
-MotionFlow includes PWA support and can be installed from supported browsers
-for a more app-like experience.
-
-### 🆓 Free & Open Source
-
-MotionFlow is released as open-source software under the GNU General Public License v3.0.
-
----
-
-## In Development
-
-MotionFlow is still evolving. Areas under active development include:
-
-- Motion graphics workflows
-- Visual effects
-- Rendering quality and performance
-- Advanced vector editing
-- 3D editing and camera workflows
-- Export and media processing
-- Timeline and keyframe tools
-- Mobile editing experience
-- Project management and persistence
-- Browser compatibility
-
-
-
----
-
-## Future Native Architecture
-
-MotionFlow is currently developed as a web-based application. This makes it
-faster to experiment with new ideas, test editor workflows, and iterate on
-features while the project is still in an early stage.
-
-In the future, there are plans to explore a native version of MotionFlow,
-including an Android application, once suitable native technologies are mature
-enough for the project.
-
-### Opus Framework
-
-MotionFlow may use [Opus Framework](https://youtu.be/bB4_B7TCoMY?si=6yFhzkhmmRT1DMR5)
-as one possible foundation for a future native version once it becomes publicly available.
-
-
-## Technology
-
-The current prototype is primarily built with:
-
-- HTML
-- CSS
-- JavaScript
-- Canvas
-- WebGL
-- Browser media APIs
-- Progressive Web App technologies
-
-The current prototype intentionally remains largely self-contained while
-the architecture continues to evolve.
-
----
-
-## Browser Compatibility
-
-Google Chrome is currently the recommended browser for testing MotionFlow.
-
-Because MotionFlow uses modern browser APIs for rendering, media processing,
-GPU acceleration, fullscreen behavior, and local project storage, some features
-may behave differently or may not yet work in other browsers.
-
-Mobile Chrome is currently one of the primary development targets.
-
----
-
-## Contributing
-
-Contributions, testing, bug reports, ideas, and technical discussions are welcome.
-
-If you use an AI coding agent, start with the [AI contributor guide](https://github.com/Hada45/Open-Motion/blob/ai-docs/ai-contributors/README.md).
-
-Because MotionFlow is still under active development, major parts of the
-codebase, architecture, project format, and user interface may change.
-
-If you find a bug or have an idea for an improvement, feel free to open an
-Issue or contribute to the repository.
-
----
-
-## License
-
-MotionFlow is licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components and the prior MIT notice.
+MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors. MotionFlow is distributed under [GPL-3.0-only](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.txt) for component credits and the historical MIT notice. The original project format identifiers are retained for compatibility.

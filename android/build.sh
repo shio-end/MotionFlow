@@ -9,9 +9,10 @@ JAR="${ANDROID_JAR:-$SDK/platforms/android-35/android.jar}"
 [[ -f "$JAR" && -x "$TOOLS/aapt2" ]] || { echo "Install Android platform 35 and build-tools 35.0.0" >&2; exit 1; }
 OUT=$(mktemp -d)
 trap 'rm -rf "$OUT"' EXIT
-mkdir -p "$OUT"/{assets,classes,dex,res/mipmap-xxxhdpi} dist
+mkdir -p "$OUT"/{assets,classes,dex,res/mipmap-xxxhdpi,res/drawable-nodpi} dist
 cp -R android/res/. "$OUT/res/"
 cp icons/motionflow-maskable-512.png "$OUT/res/mipmap-xxxhdpi/ic_launcher.png"
+cp icons/motionflow-512.png "$OUT/res/drawable-nodpi/motionflow.png"
 cp -R assets icons manifest.webmanifest android/downloads.js LICENSE THIRD_PARTY_NOTICES.txt "$OUT/assets/"
 # Android serves its own assets. Do not install a PWA cache over the APK.
 sed -e '/<head>/a <script src="./downloads.js"></script>' \

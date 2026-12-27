@@ -1,11 +1,12 @@
 MotionFlow — Third-party credits and notices
-Branding updated: 2026-12-27
+MotionFlow 1.2.1-test · 2026-12-28
 
 Licenses belong to their respective components. This is not a license-clearance certification.
 Fonts and project media have separate terms. No endorsement is implied.
 
-MotionFlow, based on Open Motion
-Hada45 & kontributor Open Motion
+MotionFlow by shio-end
+https://github.com/shio-end/MotionFlow
+Based on Open Motion by Hada45 and the Open Motion contributors.
 GPL-3.0-only — see LICENSE for the current project license.
 
 Historical license notice for earlier MIT releases of Open Motion

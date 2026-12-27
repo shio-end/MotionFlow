@@ -1,4 +1,4 @@
-# คู่มือ MotionFlow 1.2 สำหรับ Android
+# คู่มือ MotionFlow 1.2.1 สำหรับ Android
 
 [ดาวน์โหลด MotionFlow.apk](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk)
 

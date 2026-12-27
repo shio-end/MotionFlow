@@ -32,6 +32,25 @@ def check_controls(page):
             });
         }""")
 
+    tap("#omsHomeAbout")
+    expect(page.locator("#omsCreditsTitle")).to_contain_text("MotionFlow")
+    assert page.evaluate("""() => {
+        const links = [...document.querySelectorAll('.mfAboutLinks a')];
+        return links.length === 6 && links.every(a =>
+          a.href === motionFlowInfo.repo || a.href.startsWith(motionFlowInfo.repo + '/')) &&
+          links.some(a => a.href.endsWith('/dist/MotionFlow.apk'));
+    }""")
+    tap(".mfAboutNav button:last-child")
+    page.locator("#omsCreditsSearch").fill("Open Motion")
+    expect(page.locator("[data-credit-id=openmotion] h4")).to_have_text("Open Motion")
+    back()
+    expect(page.locator("#omsCreditsDialog")).to_be_hidden()
+    tap(".mNavTab[data-tab=tutorial]")
+    tap("[data-tut=ai]")
+    expect(page.locator("#mfGuide")).to_contain_text("ตัดออก 1-3")
+    back()
+    expect(page.locator("#mfGuide")).to_be_hidden()
+    tap(".mNavTab[data-tab=beranda]")
     tap("#homeAMLink")
     expect(page.locator(".amImportDialog")).to_be_visible()
     back()
@@ -78,6 +97,11 @@ def check_controls(page):
     session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [
         {"x": box["x"] + box["width"]/2, "y": box["y"] + box["height"]/2}
     ]})
+    # A thumbnail may finish loading while a finger is on the card.
+    assert recent.evaluate("""card => {
+        window.omsRefreshRecentProjects();
+        return card.isConnected && card === document.querySelector('#mRecentProjectsGrid .projectCard');
+    }""")
     expect(page.locator("#projectSelectionBar")).to_be_visible()
     session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     expect(page.locator("#projectActionDuplicate")).to_be_enabled()

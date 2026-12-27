@@ -2,7 +2,7 @@
   "id": "./",
   "name": "MotionFlow",
   "short_name": "MotionFlow",
-  "description": "MotionFlow — motion graphics dan video editor berbasis web.",
+  "description": "Edit videos, animate layers and cut clips with MotionFlow AI on your device.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

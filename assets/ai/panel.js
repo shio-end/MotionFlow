@@ -28,7 +28,7 @@
 
   const say=text=>{$('mfStatus').textContent=text};
   const post=payload=>port?.postMessage(JSON.stringify({...payload,th:window.omsI18n.language==='th'}));
-  const android=()=>t('เปิดฟีเจอร์นี้ใน MotionFlow 1.2 สำหรับ Android','Available in the MotionFlow 1.2 Android app');
+  const android=()=>t('เปิดฟีเจอร์นี้ใน MotionFlow สำหรับ Android','Available in the MotionFlow Android app');
   function flash(text,undo=false){
     clearTimeout(hideTimer);
     notice.firstChild.textContent=text;
@@ -248,7 +248,7 @@
     switch(req.method){
       case 'initialize': return result({
         protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],
-        capabilities:{tools:{listChanged:false}},serverInfo:{name:'MotionFlow',version:'1.2.0'}
+        capabilities:{tools:{listChanged:false}},serverInfo:{name:window.motionFlowInfo.name,version:window.motionFlowInfo.version}
       });
       case 'ping': return result({});
       case 'tools/list': return result({tools:[
