@@ -1,10 +1,10 @@
-<h1 align="center">Open Motion</h1>
+<h1 align="center">MotionFlow</h1>
 
 <p align="center">
   <img
     src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Proyek Baru 45 [D19F673].png"
     width="150"
-    alt="Open Motion Logo"
+    alt="MotionFlow Logo"
   />
 </p>
 
@@ -13,24 +13,26 @@
 </p>
 
 <p align="center">
-  <a href="https://hada45.github.io/Open-Motion/">Launch Open Motion</a>
+  <a href="index.html">MotionFlow source</a>
   ·
   <a href="LICENSE">GNU General Public License v3.0</a>
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Home.jpg" width="18%" alt="Open Motion Home" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Timeline.jpg" width="18%" alt="Open Motion Timeline" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Camera%20transform.jpg" width="18%" alt="Open Motion Camera Transform" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Curve%20editor.jpg" width="18%" alt="Open Motion Curve Editor" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/vector.jpg" width="18%" alt="Open Motion Vector Editor" />
+  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Home.jpg" width="18%" alt="MotionFlow Home" />
+  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Timeline.jpg" width="18%" alt="MotionFlow Timeline" />
+  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Camera%20transform.jpg" width="18%" alt="MotionFlow Camera Transform" />
+  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Curve%20editor.jpg" width="18%" alt="MotionFlow Curve Editor" />
+  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/vector.jpg" width="18%" alt="MotionFlow Vector Editor" />
 </p>
+
+MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors. The screenshots above show the upstream project.
 
 ## Project Status
 
 **🟨 PROTOTYPE / WORK IN PROGRESS**
 
-Open Motion is still under active development and is **not production-ready yet**.
+MotionFlow is still under active development and is **not production-ready yet**.
 Features, project formats, UI behavior, and internal systems may continue to change.
 
 ---
@@ -39,11 +41,11 @@ Features, project formats, UI behavior, and internal systems may continue to cha
 
 ---
 
-## Try Open Motion
+## Try MotionFlow
 
-Open Motion currently runs directly in a modern web browser:
+MotionFlow currently runs directly in a modern web browser:
 
-### [▶ Launch Open Motion](https://hada45.github.io/Open-Motion/)
+Open the local [index.html](index.html) in Chrome to start MotionFlow.
 
 **Recommended browser:** Google Chrome.
 
@@ -53,9 +55,9 @@ No installation, build step, or development server is required.
 
 ---
 
-## About Open Motion
+## About MotionFlow
 
-**Open Motion** is a free and open-source browser-based animation and video
+**MotionFlow** is a free and open-source browser-based animation and video
 editing project designed with a strong focus on mobile workflows.
 
 The project currently focuses on keyframe animation, vector editing,
@@ -100,7 +102,7 @@ properties through the timeline interface.
 
 ### ⚡ Rendering & Playback
 
-Open Motion includes experimental rendering and playback systems focused on
+MotionFlow includes experimental rendering and playback systems focused on
 performance, GPU acceleration, export quality, and mobile hardware.
 
 ### 📱 Mobile-First Interface
@@ -110,23 +112,23 @@ desktop browsers.
 
 ### 🌐 Browser Based
 
-Open Motion currently runs directly in a modern web browser without requiring
+MotionFlow currently runs directly in a modern web browser without requiring
 a traditional installation or build process.
 
 ### 📲 Progressive Web App
 
-Open Motion includes PWA support and can be installed from supported browsers
+MotionFlow includes PWA support and can be installed from supported browsers
 for a more app-like experience.
 
 ### 🆓 Free & Open Source
 
-Open Motion is released as open-source software under the GNU General Public License v3.0.
+MotionFlow is released as open-source software under the GNU General Public License v3.0.
 
 ---
 
 ## In Development
 
-Open Motion is still evolving. Areas under active development include:
+MotionFlow is still evolving. Areas under active development include:
 
 - Motion graphics workflows
 - Visual effects
@@ -145,17 +147,17 @@ Open Motion is still evolving. Areas under active development include:
 
 ## Future Native Architecture
 
-Open Motion is currently developed as a web-based application. This makes it
+MotionFlow is currently developed as a web-based application. This makes it
 faster to experiment with new ideas, test editor workflows, and iterate on
 features while the project is still in an early stage.
 
-In the future, there are plans to explore a native version of Open Motion,
+In the future, there are plans to explore a native version of MotionFlow,
 including an Android application, once suitable native technologies are mature
 enough for the project.
 
 ### Opus Framework
 
-Open Motion may use [Opus Framework](https://youtu.be/bB4_B7TCoMY?si=6yFhzkhmmRT1DMR5)
+MotionFlow may use [Opus Framework](https://youtu.be/bB4_B7TCoMY?si=6yFhzkhmmRT1DMR5)
 as one possible foundation for a future native version once it becomes publicly available.
 
 
@@ -178,9 +180,9 @@ the architecture continues to evolve.
 
 ## Browser Compatibility
 
-Google Chrome is currently the recommended browser for testing Open Motion.
+Google Chrome is currently the recommended browser for testing MotionFlow.
 
-Because Open Motion uses modern browser APIs for rendering, media processing,
+Because MotionFlow uses modern browser APIs for rendering, media processing,
 GPU acceleration, fullscreen behavior, and local project storage, some features
 may behave differently or may not yet work in other browsers.
 
@@ -194,7 +196,7 @@ Contributions, testing, bug reports, ideas, and technical discussions are welcom
 
 If you use an AI coding agent, start with the [AI contributor guide](https://github.com/Hada45/Open-Motion/blob/ai-docs/ai-contributors/README.md).
 
-Because Open Motion is still under active development, major parts of the
+Because MotionFlow is still under active development, major parts of the
 codebase, architecture, project format, and user interface may change.
 
 If you find a bug or have an idea for an improvement, feel free to open an
@@ -204,4 +206,4 @@ Issue or contribute to the repository.
 
 ## License
 
-Open Motion is licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components and the prior MIT notice.
+MotionFlow is licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). See [third-party notices](THIRD_PARTY_NOTICES.txt) for bundled components and the prior MIT notice.

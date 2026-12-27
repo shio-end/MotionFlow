@@ -1,10 +1,10 @@
-Open Motion — Third-party credits and notices
-Updated: 2026-12-07
+MotionFlow — Third-party credits and notices
+Branding updated: 2026-12-27
 
 Licenses belong to their respective components. This is not a license-clearance certification.
 Fonts and project media have separate terms. No endorsement is implied.
 
-Open Motion
+MotionFlow, based on Open Motion
 Hada45 & kontributor Open Motion
 GPL-3.0-only — see LICENSE for the current project license.
 
@@ -38,7 +38,7 @@ SOFTWARE.
 AbsentMotion (design and implementation reference)
 https://github.com/Comett1225/AbsentMotion
 Apache-2.0 - see the Apache License text in this file.
-Open Motion uses selected design and workflow ideas and adapts selected behavior for its browser implementation. Render references include text layout, nested-scene timing, blend and mask compositing, and shape styles. See the upstream repository for the original implementation.
+MotionFlow uses selected design and workflow ideas and adapts selected behavior for its browser implementation. Render references include text layout, nested-scene timing, blend and mask compositing, and shape styles. See the upstream repository for the original implementation.
 
 Upstream NOTICE:
 AbsentMotion
@@ -54,7 +54,7 @@ FishTools-Studio
 0.5.132 / revisi tersemat
 Copyright (c) 2026 FishTool Studio Team
 MIT
-Adaptasi skema kontrol ekspresi, rumus wiggle, Text Animator, efek warna/Shatter, Template Editor dan interaksi Effects Rack. Interpreter, renderer dan integrasi Open Motion tetap terpisah.
+Adaptasi skema kontrol ekspresi, rumus wiggle, Text Animator, efek warna/Shatter, Template Editor dan interaksi Effects Rack. Interpreter, renderer dan integrasi MotionFlow tetap terpisah.
 https://github.com/cutefishaep/FishTools-Studio/tree/c49fe0e3f5837b9f5765744ef0543b2c32c91c9b
 https://github.com/cutefishaep/FishTools-Studio/tree/f03b0b933f46910e58a352b17f7eddc73fbe8495
 MIT License
@@ -88,7 +88,7 @@ Referensi urutan animasi teks serta konsep fade, slide dan scale. Runtime Motion
 https://github.com/alyssaxuu/motionity
 Motionity reference notice: https://github.com/alyssaxuu/motionity
 Text animation ordering / fade, slide and scale concepts informed V5.227.
-The implementation is native Open Motion; no Motionity runtime is bundled.
+The implementation is native MotionFlow; no Motionity runtime is bundled.
 MIT License
 Copyright (c) 2022 Alyssa X
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -113,7 +113,7 @@ Acorn
 8.18.0
 Copyright (C) 2012–2022 by various contributors (see AUTHORS)
 MIT
-Parser JavaScript tersemat untuk bahasa ekspresi terbatas Open Motion. Ini bukan izin menjalankan JavaScript tanpa pembatasan.
+Parser JavaScript tersemat untuk bahasa ekspresi terbatas MotionFlow. Ini bukan izin menjalankan JavaScript tanpa pembatasan.
 https://github.com/acornjs/acorn
 Acorn 8.18.0 — https://github.com/acornjs/acorn
 MIT License
@@ -535,7 +535,7 @@ MIT (EffectCraft) · MIT / BSL-1.0 (dependensi)
 Adaptasi camera solve, KLT, robust fitting, geometri dan bundle adjustment ke Web Worker/WASM. Memakai pilihan MIT dari MIT OR Apache-2.0. Pemberitahuan dependensi Rust yang sudah tersemat disertakan lengkap; UI, renderer, codec dan aset EffectCraft tidak ikut dibundel.
 https://github.com/storytold/effectcraft/tree/v0.6.0
 https://github.com/storytold/effectcraft/blob/v0.6.0/LICENSE-MIT
-Open Motion 3D Camera Tracker
+MotionFlow 3D Camera Tracker
 Adapted from EffectCraft v0.6.0: https://github.com/storytold/effectcraft
 Camera solve, KLT, robust fitting, geometry and bundle adjustment only.
 Changes: serial Web Worker loops; host-independent RGBA ABI; no EffectCraft UI/renderer/codecs/assets.
@@ -721,7 +721,7 @@ THE SOFTWARE.
 MODNet · Portrait Matting
 ZHKKKe/MODNet · konversi ONNX: PotterWhite/AlphaMattingModels
 Apache-2.0
-Model terlatih untuk penghapusan latar potret. Bobot ONNX diambil hanya ketika fitur dipakai; Open Motion tidak melatih model ini. Sumber bobot dipatok pada revisi 0c91c39f.
+Model terlatih untuk penghapusan latar potret. Bobot ONNX diambil hanya ketika fitur dipakai; MotionFlow tidak melatih model ini. Sumber bobot dipatok pada revisi 0c91c39f.
 https://github.com/ZHKKKe/MODNet
 https://huggingface.co/PotterWhite/AlphaMattingModels/tree/0c91c39fd43d85e36ed130cb63b7dec3775674f5/MODNet/photographic
 Apache License
@@ -1021,7 +1021,7 @@ SOFTWARE.
 Alight Motion & Aurea
 Pemilik produk masing-masing / respective product owners
 Status lisensi sumber belum diverifikasi · not labeled open-source
-Referensi analisis untuk kompatibilitas proyek dan efek. Definisi/aset kompatibilitas ini tidak diberi label MIT, Apache atau MPL hanya karena dipakai Open Motion. Kredit bukan bukti izin atau sertifikasi lisensi.
+Referensi analisis untuk kompatibilitas proyek dan efek. Definisi/aset kompatibilitas ini tidak diberi label MIT, Apache atau MPL hanya karena dipakai MotionFlow. Kredit bukan bukti izin atau sertifikasi lisensi.
 https://alightcreative.com/
 No verified open-source license is assigned to this reference.
 

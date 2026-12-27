@@ -1,4 +1,8 @@
-# Changelog
+# MotionFlow changelog
+
+## 2026-12-27 — MotionFlow
+
+- Updated app branding and download names. Storage keys and project formats remain unchanged.
 
 ## 2026-12-20 — Alight Motion–Style Inspector Redesign (Color & Fill, Blending & Opacity, Edit Shape & Pen Tool)
 
@@ -99,7 +103,7 @@
 
 ## 2026-12-06 — Project Bundle File Extension
 
-- Import Open Motion bundles saved with an extra `.zip` extension. Export uses the native project bundle file type and suggests `.omproj`.
+- Import MotionFlow bundles saved with an extra `.zip` extension. Export uses the native project bundle file type and suggests `.omproj`.
 - Refresh the PWA shell cache.
 
 ## 2026-12-06 — Project Bundle
@@ -159,7 +163,7 @@
 ## 2026-12-05 — Fullscreen Effect Browser, Pre-Rendered WebP Thumbnails & Direct Color Picker
 
 - Redesign the Effect Browser ("Tambah Efek") into a full-screen spatial layout with a Popular strip, swipeable Recent/Favorites quick band, 2-column category banners, 3-column category/search grid with swipe & quick-pill navigation, fullscreen/side-pane Effect Detail view (including all 7 Particular presets), and desktop two-pane layout with keyboard navigation (`Esc`, `←`, `→`). Preserves favorites/recent storage, Undo history, and existing inspector workflows.
-- Add 315 lightweight pre-rendered `160×160` WebP preview thumbnails (~1.22 MB total, avg ~3.9 KB/file, lazy-loaded per category with zero runtime WebGL overhead on mobile) rendered directly by Open Motion's WebGL/AMEffectGPU engine over 10 verified Wikimedia Commons CC0 1.0 public-domain photographs + a native text layer (documented in `assets/effect-thumbs/CC0-SOURCES.md`), including 3/4 isometric 3D previews and green-screen/checkerboard keying previews.
+- Add 315 lightweight pre-rendered `160×160` WebP preview thumbnails (~1.22 MB total, avg ~3.9 KB/file, lazy-loaded per category with zero runtime WebGL overhead on mobile) rendered directly by MotionFlow's WebGL/AMEffectGPU engine over 10 verified Wikimedia Commons CC0 1.0 public-domain photographs + a native text layer (documented in `assets/effect-thumbs/CC0-SOURCES.md`), including 3/4 isometric 3D previews and green-screen/checkerboard keying previews.
 - Add lightweight GPU-composited CSS animations (`transform`, `opacity`, `clip-path`, honoring `prefers-reduced-motion`) on 40+ motion, opacity, 3D-flip, and wipe effect thumbnails (Swing, Fade In/Out, Blink, Pulse, Oscillate, Spin, Shake, 3D Flip, Wipes).
 - Replace separate `R / G / B / A` ruler sliders with a direct inline Color Picker (live swatch + `#HEX`, 2D SV square, Hue/Alpha sliders, 12 quick swatches, optional raw `RGBA` toggle, atomic multi-channel keyframing, and live Canvas Eyedropper that temporarily bypasses keying/replace effects while sampling) across 130 color-bearing effects (242 color groups, including Chroma Key, Chromakey-Adv, Replace Color, 4-Color Gradient, Drop Shadow, Border, Layer Borders, Particular, and Audio Spectrum).
 - Refresh the PWA shell cache (`open-motion-pwa-20261205-fx-browser`) and cache lazy-loaded `assets/effect-thumbs/` assets on demand with stale-while-revalidate.
@@ -215,14 +219,14 @@
 
 - Import native AM Link/XML `<bookmark>` nodes, retaining millisecond times and appearance indices. Keep nested-scene bookmarks in their own group workspace, with the same trim, in-point and speed mapping as the group's contents.
 - Show colored marker flags at the top of the ruler. Tap the live timecode to add/remove a current-frame marker; hold for 500 ms to open marker settings without changing markers on release.
-- Rename, retime, recolor, delete, and navigate markers through the marker settings dialog. Share data with the expression marker API and retain Undo/Redo, project JSON and additive Open Motion XML persistence.
+- Rename, retime, recolor, delete, and navigate markers through the marker settings dialog. Share data with the expression marker API and retain Undo/Redo, project JSON and additive MotionFlow XML persistence.
 - Use the existing timeline start/end buttons to seek previous/next markers on tap and composition boundaries on hold. From the first/last marker frame, one additional tap reaches the corresponding timeline edge. Apply the same behavior inside groups; keep the separate keyframe buttons unchanged.
 - Preserve imported times while mapping display/seek positions to frames. Keep out-of-span imported bookmarks in project data. Increase the shared marker access budget to 4096. Add root bookmark nodes to the existing AM XML exporter; this does not replace the legacy layer exporter with a complete native AM exporter.
 - Support mouse, touch and keyboard operation, including gesture cancellation, focus restoration and Back/Escape handling. No separate marker toolbar is added.
 
 ### Home About, credits and recent projects
 
-- Open **About Open Motion** from the existing Home logo/wordmark without requiring an open project. Include searchable credits, source links, full offline license notices and a bundled `THIRD_PARTY_NOTICES.txt` copy.
+- Open **About MotionFlow** from the existing Home logo/wordmark without requiring an open project. Include searchable credits, source links, full offline license notices and a bundled `THIRD_PARTY_NOTICES.txt` copy.
 - Surface existing library/reference/community notices and the pinned Mediabunny MPL-2.0 notice. Keep Alight Motion/Aurea compatibility references separate from verified open-source licenses. Retain the original embedded notices.
 - Fix unresponsive cards in **Recent Projects**: handle the actual click/tap or Enter/Space on each card rather than forwarding an untrusted synthetic click to another card. Preserve project storage, thumbnails, selection behavior and homepage-first navigation guards.
 

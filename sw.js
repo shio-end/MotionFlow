@@ -1,14 +1,14 @@
-/* Open Motion Effect Browser & Direct Color Picker Update (2026-12-05) PWA service worker.
+/* MotionFlow Effect Browser & Direct Color Picker Update (2026-12-05) PWA service worker.
    Network-first navigation keeps GitHub deployments fresh while retaining an
    offline shell. User-imported Blob/File media is never cached here. */
-const CACHE_NAME = 'open-motion-pwa-20261220-blend-vpen-exact';
+const CACHE_NAME = 'motionflow-pwa-20261227';
 const SHELL = [
   './',
   './manifest.webmanifest',
   './assets/vendor/jsQR-1.4.0.js',
-  './icons/open-motion-192.png',
-  './icons/open-motion-512.png',
-  './icons/open-motion-maskable-512.png',
+  './icons/motionflow-192.png',
+  './icons/motionflow-512.png',
+  './icons/motionflow-maskable-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-64.png'
 ];
@@ -18,14 +18,14 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(SHELL))
-      .catch(error => console.warn('[Open Motion PWA] shell pre-cache skipped:', error))
+      .catch(error => console.warn('[MotionFlow PWA] shell pre-cache skipped:', error))
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith('open-motion-pwa-') && name !== CACHE_NAME)
+    await Promise.all(names.filter(name => (name.startsWith('motionflow-pwa-') || name.startsWith('open-motion-pwa-')) && name !== CACHE_NAME)
       .map(name => caches.delete(name)));
     await self.clients.claim();
   })());
