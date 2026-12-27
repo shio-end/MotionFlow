@@ -2,7 +2,7 @@
 
 <p align="center">
   <img
-    src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Proyek Baru 45 [D19F673].png"
+    src="icons/motionflow-512.png"
     width="150"
     alt="MotionFlow Logo"
   />
@@ -18,15 +18,7 @@
   <a href="LICENSE">GNU General Public License v3.0</a>
 </p>
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Home.jpg" width="18%" alt="MotionFlow Home" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Timeline.jpg" width="18%" alt="MotionFlow Timeline" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Camera%20transform.jpg" width="18%" alt="MotionFlow Camera Transform" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/Curve%20editor.jpg" width="18%" alt="MotionFlow Curve Editor" />
-  <img src="https://raw.githubusercontent.com/Hada45/Open-Motion/refs/heads/Asset/vector.jpg" width="18%" alt="MotionFlow Vector Editor" />
-</p>
-
-MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors. The screenshots above show the upstream project.
+MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors.
 
 ## Project Status
 
