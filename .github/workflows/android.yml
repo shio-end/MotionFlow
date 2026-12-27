@@ -1,0 +1,22 @@
+name: Build MotionFlow test APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Build and verify test APK
+        run: bash android/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotionFlow-test
+          path: dist/MotionFlow.apk
+          if-no-files-found: error

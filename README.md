@@ -20,6 +20,12 @@
 
 MotionFlow is based on [Open Motion](https://github.com/Hada45/Open-Motion) by Hada45 and contributors.
 
+## Android
+
+[Download MotionFlow.apk](https://github.com/shio-end/MotionFlow/raw/refs/heads/main/dist/MotionFlow.apk) · [Build instructions and storage notes](android/README.md)
+
+Android 8.0+ test build. Use a current Android System WebView. Export your projects before uninstalling.
+
 ## Project Status
 
 **🟨 PROTOTYPE / WORK IN PROGRESS**
